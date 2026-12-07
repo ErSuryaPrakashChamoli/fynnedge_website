@@ -157,7 +157,7 @@ it('hides the custom script fields from a permitted admin who is not a super adm
     expect(Setting::get('custom_head_scripts'))->toBe('<script>original();</script>');
 });
 
-it('saves the SEO defaults, verification, crawler and consent settings', function () {
+it('saves the SEO defaults, verification and consent settings', function () {
     Livewire::test(SeoAnalytics::class)
         ->fillForm([
             'seo_meta_description' => 'Compare lenders in minutes.',
@@ -172,8 +172,6 @@ it('saves the SEO defaults, verification, crawler and consent settings', functio
             'meta_pixel_id' => '123456789012345',
             'linkedin_partner_id' => '1234567',
             'google_ads_conversion_id' => 'AW-123456789',
-            'robots_ai_crawlers_allowed' => false,
-            'robots_extra_directives' => 'Disallow: /private-campaign',
             'cookie_consent_enabled' => true,
             'analytics_consent_required' => true,
             'marketing_consent_required' => true,
@@ -185,7 +183,6 @@ it('saves the SEO defaults, verification, crawler and consent settings', functio
     expect(Setting::get('seo_meta_description'))->toBe('Compare lenders in minutes.')
         ->and(Setting::get('bing_webmaster_verification'))->toBe('ABCDEF1234567890')
         ->and(Setting::get('microsoft_clarity_project_id'))->toBe('abcd12345')
-        ->and(Setting::get('robots_ai_crawlers_allowed'))->toBeFalse()
         ->and(Setting::get('cookie_consent_enabled'))->toBeTrue()
         ->and(Setting::get('analytics_consent_required'))->toBeTrue();
 
@@ -194,8 +191,23 @@ it('saves the SEO defaults, verification, crawler and consent settings', functio
     expect($html)->toContain('<meta name="msvalidate.01" content="ABCDEF1234567890">')
         ->and($html)->toContain('Cookie preferences')
         ->and($html)->not->toContain('clarity.ms');
+});
 
-    expect($this->get('/robots.txt')->getContent())->toContain('Disallow: /private-campaign');
+/*
+ * The crawler settings moved to their own robots.txt page. Saving this page
+ * must leave them alone, or the two pages would overwrite each other.
+ */
+it('leaves the robots.txt settings alone when saved', function () {
+    Setting::set('robots_ai_crawlers_allowed', false);
+    Setting::set('robots_extra_directives', 'Disallow: /private-campaign');
+
+    Livewire::test(SeoAnalytics::class)
+        ->fillForm(['seo_meta_description' => 'Compare lenders in minutes.'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::get('robots_ai_crawlers_allowed'))->toBeFalse()
+        ->and(Setting::get('robots_extra_directives'))->toBe('Disallow: /private-campaign');
 });
 
 it('rejects malformed platform IDs and verification tokens', function () {

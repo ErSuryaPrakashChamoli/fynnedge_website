@@ -18,6 +18,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Models/Article.php, app/Models/Setting.php | .ai/rules/app-models.md |
 | app/Providers/Filament/AdminPanelProvider.php | .ai/rules/app-providers-filament.md |
 | app/** | .ai/rules/app.md |
+| resources/views/components/site/article-card.blade.php,resources/views/components/site/article-image-button.blade.php,resources/views/resources/show.blade.php,app/Models/Article.php,app/Filament/Resources/Articles/** | .ai/rules/articles.md |
 | app/Support/Calculators/CalculatorCatalog.php,app/Http/Controllers/CalculatorController.php | .ai/rules/calculators-http-controllers.md |
 | app/Support/Loans/LoanMegaMenu.php,app/Support/Calculators/CalculatorCatalog.php,app/Models/NavigationLink.php | .ai/rules/calculators-models.md |
 | app/Support/Calculators/CalculatorPagesContent.php,app/Filament/Pages/CalculatorPagesSettings.php,resources/views/calculators/** | .ai/rules/calculators.md |
@@ -39,6 +40,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Models/ContactEnquiry.php,app/Modules/Enquiries/**,app/Http/Controllers/QuickEnquiryController.php,app/Http/Controllers/LoanEnquiryController.php,app/Support/Enquiries/**,app/Filament/Resources/ContactEnquiries/**,resources/views/components/site/loan-enquiry*.blade.php | .ai/rules/contact-enquiries.md |
 | app/Support/Contact/** | .ai/rules/contact.md |
 | app/Http/Controllers/QuickEnquiryController.php,resources/views/components/site/quick-enquiry.blade.php | .ai/rules/controllers-views-components-site.md |
+| app/Support/Seo/CrawlerPolicy.php,app/Support/Seo/RobotsTxt.php,app/Filament/Pages/RobotsTxtSettings.php,app/Http/Controllers/RobotsController.php,resources/views/robots.blade.php | .ai/rules/controllers-views.md |
 | app/Filament/RelationManagers/FaqsRelationManager.php,app/Models/Page.php,app/Http/Controllers/PageController.php | .ai/rules/controllers.md |
 | app/Modules/CreditBureau/** | .ai/rules/credit-bureau.md |
 | app/Http/Controllers/Portal/CreditReportController.php,resources/views/portal/credit-reports/** | .ai/rules/credit-reports.md |

@@ -21,17 +21,20 @@
                 $imageSrcset = $article->imageSrcset();
                 $imageSize = $article->imageDimensions();
             @endphp
-            <picture class="block">
-                @if ($imageSrcset)
-                    <source type="image/webp" srcset="{{ $imageSrcset }}" sizes="(min-width: 1280px) 1216px, (min-width: 1024px) calc(100vw - 64px), calc(100vw - 48px)">
-                @endif
-                <img
-                    src="{{ $article->imageUrl() }}"
-                    alt="{{ $article->image_alt ?? '' }}"
-                    @if ($imageSize) width="{{ $imageSize[0] }}" height="{{ $imageSize[1] }}" @endif
-                    class="mt-8 max-h-[28rem] w-full rounded-2xl object-cover"
-                >
-            </picture>
+            <div class="relative mt-8">
+                <picture class="block">
+                    @if ($imageSrcset)
+                        <source type="image/webp" srcset="{{ $imageSrcset }}" sizes="(min-width: 1280px) 1216px, (min-width: 1024px) calc(100vw - 64px), calc(100vw - 48px)">
+                    @endif
+                    <img
+                        src="{{ $article->imageUrl() }}"
+                        alt="{{ $article->image_alt ?? '' }}"
+                        @if ($imageSize) width="{{ $imageSize[0] }}" height="{{ $imageSize[1] }}" @endif
+                        class="block max-h-[28rem] w-full rounded-2xl object-cover"
+                    >
+                </picture>
+                <x-site.article-image-button :article="$article" />
+            </div>
         @endif
 
         @if ($article->body)

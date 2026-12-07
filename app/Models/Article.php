@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ImageButtonPosition;
 use App\Enums\LoanCategory;
 use App\Enums\PublishStatus;
 use App\Models\Concerns\Auditable;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['author_id', 'title', 'slug', 'excerpt', 'image_path', 'image_alt', 'body', 'category', 'status', 'show_on_home', 'published_at', 'expires_at', 'title_hi', 'excerpt_hi', 'image_alt_hi', 'body_hi'])]
+#[Fillable(['author_id', 'title', 'slug', 'excerpt', 'image_path', 'image_alt', 'image_button_label', 'image_button_url', 'image_button_position', 'image_button_opens_new_tab', 'body', 'category', 'status', 'show_on_home', 'published_at', 'expires_at', 'title_hi', 'excerpt_hi', 'image_alt_hi', 'image_button_label_hi', 'body_hi'])]
 class Article extends Model
 {
     /** @use HasFactory<ArticleFactory> */
@@ -32,6 +33,8 @@ class Article extends Model
             'status' => PublishStatus::class,
             'category' => LoanCategory::class,
             'show_on_home' => 'boolean',
+            'image_button_position' => ImageButtonPosition::class,
+            'image_button_opens_new_tab' => 'boolean',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
@@ -64,6 +67,31 @@ class Article extends Model
     public function imageUrl(): ?string
     {
         return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
+
+    /**
+     * Where the button on the cover image links to, or null when no button
+     * should show: there is no cover, no button text, or the stored link
+     * fails the promo bar's safe-link rule. Re-checked on every render rather
+     * than trusted from the database, as a record restored from history skips
+     * the form's validation.
+     */
+    public function imageButtonUrl(): ?string
+    {
+        if (! $this->image_path || blank($this->image_button_label) || ! PromoBar::isSafeCtaUrl($this->image_button_url)) {
+            return null;
+        }
+
+        return trim($this->image_button_url);
+    }
+
+    /**
+     * The corner the cover image button sits in; bottom right unless an
+     * editor picked another.
+     */
+    public function imageButtonPosition(): ImageButtonPosition
+    {
+        return $this->image_button_position ?? ImageButtonPosition::BottomRight;
     }
 
     /**
@@ -117,6 +145,7 @@ class Article extends Model
             'title',
             'excerpt',
             'image_alt',
+            'image_button_label',
             'body',
         ];
     }

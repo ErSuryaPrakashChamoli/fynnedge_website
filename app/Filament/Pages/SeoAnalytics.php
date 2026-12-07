@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Filament\Clusters\Concerns\BelongsToAdminModule;
 use App\Models\Setting;
 use App\Support\Analytics\TrackingScripts;
-use App\Support\Seo\CrawlerPolicy;
 use App\Support\Seo\SearchEngineIndexing;
 use App\Support\Seo\SeoDefaults;
 use BackedEnum;
@@ -27,8 +26,10 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Every sitewide SEO, indexing, verification, tracking, crawler and consent
- * setting, in one tabbed page.
+ * Every sitewide SEO, indexing, verification, tracking and consent setting,
+ * in one tabbed page. robots.txt (crawler lists, private paths, the
+ * hand-written file) has its own page, RobotsTxtSettings; only the indexing
+ * kill switch that overrides it stays here.
  *
  * Split onto its own page rather than added to Settings — the same reasoning as
  * StructuredData — so it carries its own Shield permission
@@ -87,7 +88,6 @@ class SeoAnalytics extends Page
             'facebook_domain_verification', 'pinterest_verification', 'other_verification_meta',
             'google_analytics_measurement_id', 'google_tag_manager_container_id',
             'google_ads_conversion_id', 'microsoft_clarity_project_id', 'meta_pixel_id', 'linkedin_partner_id',
-            'robots_extra_directives',
             'cookie_policy_url', 'privacy_policy_url', 'terms_url',
             'custom_head_scripts', 'custom_body_start_scripts', 'custom_body_end_scripts',
             'custom_css', 'custom_javascript',
@@ -99,7 +99,6 @@ class SeoAnalytics extends Page
         $this->form->fill([
             ...collect(self::settingKeys())->mapWithKeys(fn (string $key): array => [$key => Setting::get($key)])->all(),
             'seo_indexing_enabled' => SearchEngineIndexing::enabled(),
-            'robots_ai_crawlers_allowed' => CrawlerPolicy::aiCrawlersAllowed(),
             'google_analytics_enabled' => (bool) Setting::get('google_analytics_enabled', false),
             'google_tag_manager_enabled' => (bool) Setting::get('google_tag_manager_enabled', false),
             'cookie_consent_enabled' => (bool) Setting::get('cookie_consent_enabled', false),
@@ -117,7 +116,6 @@ class SeoAnalytics extends Page
                     Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema(self::seoTab()),
                     Tab::make('Verification')->icon(Heroicon::OutlinedCheckBadge)->schema(self::verificationTab()),
                     Tab::make('Analytics & Tracking')->icon(Heroicon::OutlinedChartBar)->schema(self::analyticsTab()),
-                    Tab::make('AI & Crawlers')->icon(Heroicon::OutlinedCpuChip)->schema(self::crawlersTab()),
                     Tab::make('Privacy & Consent')->icon(Heroicon::OutlinedShieldCheck)->schema(self::consentTab()),
                     Tab::make('Advanced')
                         ->icon(Heroicon::OutlinedCodeBracket)
@@ -146,7 +144,7 @@ class SeoAnalytics extends Page
                         ->disabled(fn (): bool => SearchEngineIndexing::forcedOffByEnvironment())
                         ->helperText(fn (): string => SearchEngineIndexing::forcedOffByEnvironment()
                             ? 'Locked OFF by this server\'s configuration (SEO_INDEXING_ENABLED=false), whatever is saved here. This is how staging and development servers are kept out of search results.'
-                            : 'Turn this OFF to prevent search engines from indexing the public website. Every page then sends "noindex, nofollow", robots.txt disallows everything and the sitemap stops being served. The admin panel is unaffected.'),
+                            : 'Turn this OFF to prevent search engines from indexing the public website. Every page then sends "noindex, nofollow", robots.txt disallows everything and the sitemap stops being served. The admin panel is unaffected. Which crawlers may visit which pages is set under SEO & Performance → robots.txt.'),
                 ]),
 
             Section::make('Default meta tags')
@@ -296,33 +294,6 @@ class SeoAnalytics extends Page
                         ->placeholder('1234567')
                         ->helperText('Campaign Manager → Insight tag. Counts as marketing for consent.')
                         ->rule('regex:/^[0-9]{4,12}$/'),
-                ]),
-        ];
-    }
-
-    /**
-     * @return array<int, Section>
-     */
-    private static function crawlersTab(): array
-    {
-        return [
-            Section::make('AI and answer engines')
-                ->description('Controlled separately from Google and Bing: a site can rank in search while opting out of AI training and answer synthesis. Turning this off never affects normal search crawling.')
-                ->components([
-                    Toggle::make('robots_ai_crawlers_allowed')
-                        ->label('Allow AI and answer-engine crawlers')
-                        ->helperText('Covers '.implode(', ', array_keys(CrawlerPolicy::AI_CRAWLERS)).'. Off writes an explicit Disallow for each of them in robots.txt; Googlebot and Bingbot keep crawling either way.'),
-                ]),
-
-            Section::make('Extra robots.txt directives')
-                ->description('Appended to the generated robots.txt. The admin panel, login, the application funnel, storage internals and signed previews are already disallowed — these are for anything else.')
-                ->components([
-                    Textarea::make('robots_extra_directives')
-                        ->label('Additional directives')
-                        ->rows(5)
-                        ->maxLength(4000)
-                        ->placeholder("User-agent: SomeBot\nDisallow: /private-campaign")
-                        ->helperText('One directive per line. Only User-agent, Allow, Disallow, Crawl-delay, Sitemap, Host, Clean-param and # comments are emitted — any other line is ignored rather than written, since one malformed line can invalidate the group it sits in.'),
                 ]),
         ];
     }
