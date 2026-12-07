@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles\Schemas;
 
+use App\Enums\ImageButtonPosition;
 use App\Enums\LoanCategory;
 use App\Enums\PublishStatus;
 use App\Filament\Resources\Authors\AuthorResource;
@@ -10,12 +11,15 @@ use App\Filament\Schemas\HtmlBodyEditor;
 use App\Filament\Schemas\SeoFormSection;
 use App\Models\Article;
 use App\Models\Author;
+use App\Models\PromoBar;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -78,6 +82,36 @@ class ArticleForm
                             ->label('Cover image alt text')
                             ->maxLength(255)
                             ->helperText('Describe the image for screen readers and search engines.'),
+                        Fieldset::make('Button on cover image')
+                            ->columns(2)
+                            ->columnSpanFull()
+                            ->components([
+                                TextInput::make('image_button_label')
+                                    ->label('Button text')
+                                    ->placeholder('Check eligibility')
+                                    ->maxLength(40)
+                                    ->requiredWith('image_button_url')
+                                    ->helperText('Optional. Shown on the cover image, on the blog card and the article page. Needs a cover image.'),
+                                TextInput::make('image_button_url')
+                                    ->label('Button link')
+                                    ->maxLength(255)
+                                    ->requiredWith('image_button_label')
+                                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail): void {
+                                        if (filled($value) && ! PromoBar::isSafeCtaUrl($value)) {
+                                            $fail('The button link must start with https://, http://, /, tel: or mailto:.');
+                                        }
+                                    })
+                                    ->helperText('A site path like /eligibility, a full URL, tel:+91… or mailto:….'),
+                                Select::make('image_button_position')
+                                    ->label('Button position')
+                                    ->options(ImageButtonPosition::class)
+                                    ->default(ImageButtonPosition::BottomRight)
+                                    ->selectablePlaceholder(false)
+                                    ->required(),
+                                Toggle::make('image_button_opens_new_tab')
+                                    ->label('Open the link in a new tab')
+                                    ->inline(false),
+                            ]),
                         Select::make('category')
                             ->options(LoanCategory::class)
                             ->helperText('Leave blank to show as a general resource across all loan types.'),
@@ -110,6 +144,9 @@ class ArticleForm
                     TextInput::make('image_alt_hi')
                         ->label('Cover image alt text (Hindi)')
                         ->maxLength(500),
+                    TextInput::make('image_button_label_hi')
+                        ->label('Cover image button text (Hindi)')
+                        ->maxLength(60),
                     ...HtmlBodyEditor::make('body_hi', attachmentsDirectory: 'articles/inline', label: 'Body (Hindi)'),
                 ]),
             ]);

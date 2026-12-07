@@ -566,7 +566,7 @@ class SeoAuditCommand extends Command
      */
     private static function isDisallowed(string $pathAndQuery): bool
     {
-        foreach (CrawlerPolicy::disallowedPaths() as $rule) {
+        foreach (CrawlerPolicy::saved()->disallowedPaths() as $rule) {
             $anchored = str_ends_with($rule, '$');
             $pattern = '#^'.str_replace('\\*', '.*', preg_quote(rtrim($rule, '$'), '#')).($anchored ? '$' : '').'#';
 

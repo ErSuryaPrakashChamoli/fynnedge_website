@@ -26,3 +26,6 @@ A Select with ->options(SomeEnum::class) casts its state to the enum, so `$get('
 
 ## Never spread an id-keyed array into Select options
 `[...$collection->all(), 'record' => 'Record new']` re-numbers integer keys (0, 1, …), so a Select built that way submits the wrong record id with no error. Use `$options + ['record' => '…']` or Collection::put(). Hit in CrifReportActions::consentOptions() (consent id 1 became 0); pinned by CrifReportAdminTest "prefills a request from an application".
+
+## A string ->action('method') skips requiresConfirmation(); use a closure
+Filament renders Action::make(...)->action('someMethod') as a plain wire:click="someMethod" (Action::getLivewireClickHandler), so the confirmation modal never opens in the browser, and callAction() in tests mounts the modal but never runs the method (getActionFunction() returns null for strings). Any action with requiresConfirmation() or a form must use ->action(fn () => $this->someMethod()). Found 2026-12-07 on RobotsTxtSettings; CreditScorePageSettings' "Reset to defaults" still uses the string form and so resets without asking.

@@ -45,7 +45,7 @@ it('disallows only the AI crawlers when an admin opts out, leaving search engine
 it('always disallows the private and transactional routes', function () {
     $robots = robotsTxt();
 
-    foreach (CrawlerPolicy::disallowedPaths() as $path) {
+    foreach (CrawlerPolicy::saved()->disallowedPaths() as $path) {
         expect($robots)->toContain("Disallow: {$path}");
     }
 });
@@ -55,7 +55,7 @@ it('applies the private paths in the group each crawler obeys, not only under th
 
     expect($rules)->toContain('Allow: /');
 
-    foreach (CrawlerPolicy::disallowedPaths() as $path) {
+    foreach (CrawlerPolicy::saved()->disallowedPaths() as $path) {
         expect($rules)->toContain("Disallow: {$path}");
     }
 })->with([
@@ -104,4 +104,62 @@ it('collapses to a single blanket disallow when indexing is switched off, whatev
     expect(trim($robots))->toContain("User-agent: *\nDisallow: /")
         ->not->toContain('GPTBot')
         ->not->toContain('Sitemap:');
+});
+
+it('keeps every other built-in private path when an admin unticks one', function () {
+    Setting::set('robots_excluded_paths', ['/up']);
+
+    expect(robotsRulesFor('Googlebot', robotsTxt()))
+        ->not->toContain('Disallow: /up')
+        ->toContain('Disallow: /admin')
+        ->toContain('Disallow: /loans/*/apply$');
+});
+
+it('applies the admin\'s own paths in the group each crawler obeys', function (string $crawler) {
+    Setting::set('robots_disallowed_paths', "/private-campaign/\nnot-a-path");
+    Setting::set('robots_allowed_paths', '/journey/start-here');
+
+    expect(robotsRulesFor($crawler, robotsTxt()))
+        ->toContain('Disallow: /private-campaign/')
+        ->toContain('Allow: /journey/start-here')
+        ->not->toContain('Disallow: not-a-path');
+})->with(['Googlebot', 'GPTBot', 'SomeOtherBot']);
+
+it('keeps a crawler blocked when it is also saved as an AI or search crawler', function () {
+    Setting::set('robots_ai_crawlers', [['user_agent' => 'GPTBot', 'crawl_delay' => 1]]);
+    Setting::set('robots_search_crawlers', ['Googlebot', 'GPTBot']);
+    Setting::set('robots_blocked_crawlers', ['gptbot']);
+
+    expect(robotsRulesFor('GPTBot', robotsTxt()))->toBe(['Disallow: /']);
+});
+
+it('names no search crawler once an admin saves an empty list, leaving them to the catch-all group', function () {
+    Setting::set('robots_search_crawlers', []);
+
+    $robots = robotsTxt();
+
+    expect($robots)->not->toContain('User-agent: Googlebot');
+    expect(robotsRulesFor('Googlebot', $robots))->toContain('Allow: /')->toContain('Disallow: /admin');
+});
+
+it('serves the hand-written file without the lines robots.txt does not define', function () {
+    Setting::set('robots_mode', 'custom');
+    Setting::set('robots_custom_content', "User-agent: *\r\nDisallow: /secret\r\n<script>alert(1)</script>");
+
+    expect(robotsTxt())->toBe("User-agent: *\nDisallow: /secret\n");
+});
+
+it('falls back to the generated file when the hand-written one is empty', function () {
+    Setting::set('robots_mode', 'custom');
+    Setting::set('robots_custom_content', '   ');
+
+    expect(robotsRulesFor('Googlebot', robotsTxt()))->toContain('Disallow: /admin');
+});
+
+it('serves the blanket disallow instead of a hand-written file while indexing is switched off', function () {
+    Setting::set('robots_mode', 'custom');
+    Setting::set('robots_custom_content', "User-agent: *\nAllow: /");
+    Setting::set('seo_indexing_enabled', false);
+
+    expect(robotsRulesFor('Googlebot', robotsTxt()))->toBe(['Disallow: /']);
 });

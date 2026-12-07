@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ImageButtonPosition;
 use App\Enums\PublishStatus;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\ListArticles;
@@ -52,6 +53,66 @@ it('stores the cover image on the public disk, where the model and public views 
     Storage::disk('public')->assertExists($article->image_path);
     expect($article->imageUrl())->toContain('/storage/'.$article->image_path);
 });
+
+it('saves a button on the cover image with its link, corner and new-tab choice', function () {
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'title' => 'Guide with a button',
+            'slug' => 'guide-with-a-button',
+            'image_path' => UploadedFile::fake()->image('cover.jpg'),
+            'image_button_label' => 'Check eligibility',
+            'image_button_url' => 'https://example.com/eligibility',
+            'image_button_position' => ImageButtonPosition::TopLeft->value,
+            'image_button_opens_new_tab' => true,
+            'status' => PublishStatus::Draft->value,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $article = Article::query()->where('slug', 'guide-with-a-button')->sole();
+
+    expect($article->image_button_label)->toBe('Check eligibility');
+    expect($article->image_button_url)->toBe('https://example.com/eligibility');
+    expect($article->image_button_position)->toBe(ImageButtonPosition::TopLeft);
+    expect($article->image_button_opens_new_tab)->toBeTrue();
+});
+
+it('places the cover image button bottom right unless the editor picks another corner', function () {
+    Livewire::test(CreateArticle::class)
+        ->assertSchemaStateSet(['image_button_position' => ImageButtonPosition::BottomRight]);
+});
+
+it('rejects a cover image button link that is not a web, phone or email link', function (string $url) {
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'title' => 'Unsafe button',
+            'slug' => 'unsafe-button',
+            'image_button_label' => 'Click me',
+            'image_button_url' => $url,
+            'status' => PublishStatus::Draft->value,
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['image_button_url']);
+
+    expect(Article::query()->where('slug', 'unsafe-button')->exists())->toBeFalse();
+})->with(['javascript:alert(1)', '//evil.example/steal']);
+
+it('requires both the button text and its link once either is filled in', function (array $button, string $missingField) {
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'title' => 'Half a button',
+            'slug' => 'half-a-button',
+            'status' => PublishStatus::Draft->value,
+            ...$button,
+        ])
+        ->call('create')
+        ->assertHasFormErrors([$missingField => 'required_with']);
+
+    expect(Article::query()->where('slug', 'half-a-button')->exists())->toBeFalse();
+})->with([
+    'text without a link' => [['image_button_label' => 'Apply now'], 'image_button_url'],
+    'link without text' => [['image_button_url' => '/eligibility'], 'image_button_label'],
+]);
 
 it('saves an article without a cover image, since the image is optional', function () {
     Livewire::test(CreateArticle::class)

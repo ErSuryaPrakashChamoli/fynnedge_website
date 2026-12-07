@@ -140,6 +140,7 @@ final class AdminModules
 
             // SEO & Performance — everything search engines and trackers read.
             Pages\SeoAnalytics::class => ['cluster' => SeoCluster::class, 'group' => null, 'sort' => 10],
+            Pages\RobotsTxtSettings::class => ['cluster' => SeoCluster::class, 'group' => null, 'sort' => 11],
             Resources\PageSeos\PageSeoResource::class => ['cluster' => SeoCluster::class, 'group' => null, 'sort' => 20],
             Resources\LoanProductSeo\LoanProductSeoResource::class => ['cluster' => SeoCluster::class, 'group' => null, 'sort' => 30],
             Resources\LoanLandingPageSeo\LoanLandingPageSeoResource::class => ['cluster' => SeoCluster::class, 'group' => null, 'sort' => 31],

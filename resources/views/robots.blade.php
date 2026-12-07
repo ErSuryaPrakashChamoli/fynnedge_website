@@ -1,6 +1,6 @@
 @if (! $indexable)
 # Search engine indexing is switched OFF for this site
-# (Admin → Website Settings → SEO & Tracking). Every page also sends
+# (Admin → SEO & Performance → SEO & Tracking). Every page also sends
 # "noindex, nofollow" in its head and in the X-Robots-Tag header.
 User-agent: *
 Disallow: /
@@ -21,12 +21,12 @@ Disallow: /
 @endphp
 # {!! $siteName !!}
 # Public marketing content is open to search engines.
-# Authenticated, transactional and system routes are not: the admin panel,
-# authentication, the per-visitor application funnel, the language switch,
-# storage internals, the health probe and signed draft previews.
+# Private, transactional and system addresses are not; they are listed in
+# every group below (Admin → SEO & Performance → robots.txt).
 @if ($allowedPaths)
-# The credit score pages opted in to search (Admin → Website Settings →
-# Credit Score Page) are allowed by the longer, more specific Allow lines.
+# The Allow lines are exceptions inside a blocked folder, such as the credit
+# score pages opted in to search (Admin → Website Settings → Credit Score
+# Page). The longer, more specific line wins.
 @endif
 #
 # A crawler reads only the group that names it, so every group repeats
@@ -65,7 +65,7 @@ Allow: /
 @endforeach
 @if ($extraDirectives)
 
-# --- Added in Admin → Website Settings → SEO & Tracking ---
+# --- Added in Admin → SEO & Performance → robots.txt ---
 {!! $extraDirectives !!}
 @endif
 
