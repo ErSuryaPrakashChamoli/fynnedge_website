@@ -3,6 +3,7 @@
 namespace App\Support\Seo;
 
 use App\Models\Article;
+use App\Models\CreditScorePage;
 use App\Models\LoanLandingPage;
 use App\Models\LoanProduct;
 use App\Models\Page;
@@ -289,16 +290,19 @@ class Sitemap
     /**
      * Every bureau page, carrying the same `robots` value its controller
      * passes the layout, so resolve() drops all but the pages an admin opted
-     * in under Credit Score Page → Search engines.
+     * in under Credit Score Page → Search engines, and the canonical URL its
+     * SEO section sets (Content → Credit Score Pages).
      *
      * @return Collection<int, SitemapCandidate>
      */
     private static function creditScorePages(): Collection
     {
+        $pages = CreditScorePage::query()->with('seoMeta')->get()->keyBy(fn (CreditScorePage $page): string => $page->bureau->value);
+
         return collect(BureauName::cases())->map(fn (BureauName $bureau): array => [
             'url' => route('credit-score.show', ['bureau' => $bureau]),
             'robots' => CreditScoreIndexing::robotsFor($bureau),
-            'canonical' => null,
+            'canonical' => $pages->get($bureau->value)?->seoCanonicalUrl(),
             'lastmod' => null,
         ]);
     }

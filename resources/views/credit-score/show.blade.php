@@ -1,9 +1,18 @@
 {{-- Kept out of search by default like the rest of the per-visitor funnel (PAN +
      mobile): $robots is "noindex, nofollow", robots.txt disallows /credit-score/
-     and the sitemap skips it — unless an admin opts this page in (CreditScoreIndexing). --}}
+     and the sitemap skips it — unless an admin opts this page in (CreditScoreIndexing).
+     Meta tags come from the page's SEO section (Content → Credit Score Pages); a
+     blank title or description falls back to Website Settings → Credit Score Page. --}}
 <x-layouts.app
-    :title="$content['meta_title']"
-    :description="$content['meta_description']"
+    :title="$page?->seoMeta?->title ?: $content['meta_title']"
+    :description="$page?->seoMeta?->description ?: $content['meta_description']"
+    :keywords="$page?->seoKeywords()"
+    :canonical="$page?->seoCanonicalUrl()"
+    :og-image="$page?->seoOgImageUrl()"
+    :social="$page?->seoSocial()"
+    :structured-data="$page?->seoStructuredData()"
+    :page-type="$page?->seoPageType()"
+    :schema-template="$page?->seoSchemaTemplate()"
     :robots="$robots"
 >
     <section class="mx-auto max-w-7xl px-6 py-14 lg:px-8">

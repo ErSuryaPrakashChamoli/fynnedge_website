@@ -47,6 +47,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Modules/Customers/Services/CustomerCreditReports.php,app/Modules/CreditScore/Actions/SubmitCreditScoreCheck.php,app/Modules/CreditScore/Services/CreditReportRegenerationLimit.php,resources/views/components/⚡credit-score-check.blade.php | .ai/rules/credit-score-actions.md |
 | app/Modules/CreditScore/Services/CreditScoreChecksCsv.php,app/Filament/Resources/CreditScoreChecks/Pages/ListCreditScoreChecks.php | .ai/rules/credit-score-checks-pages.md |
 | app/Filament/Resources/CreditScoreChecks/** | .ai/rules/credit-score-checks.md |
+| app/Models/CreditScorePage.php,app/Filament/Resources/CreditScorePages/**,app/Http/Controllers/CreditScoreController.php,resources/views/credit-score/show.blade.php,app/Filament/Pages/CreditScorePageSettings.php | .ai/rules/credit-score-filament-pages.md |
 | app/Modules/CreditScore/Actions/SubmitCreditScoreCheck.php,app/Modules/CreditScore/Services/CreditReportRegenerationLimit.php,app/Modules/CreditScore/Models/CreditScoreCheck.php | .ai/rules/credit-score-models.md |
 | app/Modules/CreditScore/Providers/** | .ai/rules/credit-score-providers.md |
 | resources/views/components/⚡credit-score-check.blade.php,app/Modules/CreditScore/**,resources/views/components/site/credit-score-*.blade.php | .ai/rules/credit-score-views-components-site.md |
@@ -103,6 +104,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Support/Seo/Sitemap.php,app/Models/PageSeo.php,app/Filament/Schemas/SeoFormSection.php | .ai/rules/models-filament-schemas.md |
 | app/Models/**,app/Filament/** | .ai/rules/models-filament.md |
 | app/Support/Loans/LoanMegaMenu.php,resources/views/components/site/header.blade.php,app/Models/LoanLandingPage.php,database/seeders/LoanLocationPageSeeder.php | .ai/rules/models-seeders.md |
+| app/Filament/Schemas/SeoFormSection.php,app/Models/Concerns/Seoable.php,app/Models/SeoMeta.php,resources/views/components/layouts/app.blade.php | .ai/rules/models-views-components-layouts.md |
 | app/Filament/Resources/Articles/**,app/Models/Article.php,resources/views/home.blade.php | .ai/rules/models-views.md |
 | app/Modules/**/Models/*.php | .ai/rules/models.md |
 | app/Modules/Customers/**,resources/views/components/⚡credit-score-check.blade.php,app/Modules/CreditScore/Actions/SubmitCreditScoreCheck.php | .ai/rules/modules-credit-score-actions.md |

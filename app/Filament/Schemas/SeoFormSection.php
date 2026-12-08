@@ -9,6 +9,7 @@ use App\Support\Seo\SearchEngineIndexing;
 use Closure;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -47,8 +48,12 @@ class SeoFormSection
      * wins over the page's own, so a default would silently re-index a page
      * that set itself noindex whenever an admin added a row just to change
      * its title. Blank means "don't override".
+     *
+     * A page whose indexing is controlled somewhere else (the credit score
+     * pages' own "index this page" switch) passes $editsRobots false, so the
+     * form never offers a robots value the page would ignore.
      */
-    public static function make(?string $defaultRobots = SearchEngineIndexing::DEFAULT_ROBOTS): Section
+    public static function make(?string $defaultRobots = SearchEngineIndexing::DEFAULT_ROBOTS, bool $editsRobots = true): Section
     {
         return Section::make('SEO')
             ->relationship('seoMeta')
@@ -67,6 +72,12 @@ class SeoFormSection
                     ->maxLength(self::MAX_LENGTH)
                     ->helperText('Google usually shows about the first 160 characters. Write the full sentence if you want to — nothing is cut off before it reaches the page.')
                     ->columnSpanFull(),
+                TagsInput::make('keywords')
+                    ->label('Meta keywords')
+                    ->separator(',')
+                    ->placeholder('Type a keyword and press Enter')
+                    ->helperText('Optional. Written into the page\'s <meta name="keywords"> tag. Google and Bing do not rank pages by this tag, so also use these words naturally in the headings and content.')
+                    ->columnSpanFull(),
                 TextInput::make('canonical_url')
                     ->label('Canonical URL')
                     ->url(),
@@ -79,7 +90,8 @@ class SeoFormSection
                         'noindex, nofollow' => 'Noindex, nofollow',
                     ])
                     ->default($defaultRobots)
-                    ->placeholder($defaultRobots === null ? "Don't override — keep the page's own setting" : null),
+                    ->placeholder($defaultRobots === null ? "Don't override — keep the page's own setting" : null)
+                    ->visible($editsRobots),
                 FileUpload::make('og_image_path')
                     ->label('Social share image')
                     ->image()
