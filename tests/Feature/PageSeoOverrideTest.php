@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Article;
 use App\Models\PageSeo;
 use App\Models\SeoMeta;
 use App\Support\Seo\PublicPagePaths;
@@ -38,6 +39,18 @@ it('leaves a blank field alone instead of blanking what the page already shows',
         ->assertOk()
         ->assertSee('<title>Only The Title Is Set</title>', false)
         ->assertSee('<meta name="description" content="Get in touch with FynnEdge Advisory.">', false);
+});
+
+it('applies the meta keywords from an entry, over the page\'s own', function () {
+    $article = Article::factory()->published()->create(['slug' => 'emi-guide']);
+    $article->seoMeta()->create(['keywords' => 'article keyword']);
+    PageSeo::factory()->withMeta('/contact')->create()->seoMeta->update(['keywords' => 'contact fynnedge,loan advisor']);
+    PageSeo::factory()->withMeta('/resources/emi-guide')->create()->seoMeta->update(['keywords' => 'emi guide']);
+
+    $this->get('/contact')->assertSee('<meta name="keywords" content="contact fynnedge, loan advisor">', false);
+    $this->get('/resources/emi-guide')
+        ->assertSee('<meta name="keywords" content="emi guide">', false)
+        ->assertDontSee('article keyword');
 });
 
 it('ignores an inactive entry', function () {

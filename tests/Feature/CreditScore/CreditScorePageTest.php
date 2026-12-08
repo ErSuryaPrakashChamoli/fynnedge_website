@@ -34,6 +34,31 @@ it('gives every bureau page its own heading, content, meta tags and robots value
         ->assertDontSee(['TEST CIBIL PAGE', 'TEST CONTENT CIBIL', 'What is CIBIL Score?']);
 });
 
+it('falls back to the Website Settings meta title and description when the page\'s SEO section leaves them blank', function () {
+    Setting::set(CreditScorePageContent::settingKey(BureauName::Experian), [
+        'meta_title' => 'Check Your Experian Score',
+        'meta_description' => 'Free Experian score in minutes.',
+    ]);
+    CreditScorePage::factory()->create(['bureau' => BureauName::Experian])
+        ->seoMeta()->create(['keywords' => 'experian score']);
+
+    $this->get('/credit-score/experian')
+        ->assertSee('<title>Check Your Experian Score</title>', false)
+        ->assertSee('<meta name="description" content="Free Experian score in minutes.">', false)
+        ->assertSee('<meta name="keywords" content="experian score">', false);
+});
+
+it('points the page and its sitemap entry at the canonical URL its SEO section sets', function () {
+    CreditScoreIndexing::setIndexable(BureauName::Cibil, true);
+    CreditScorePage::factory()->create(['bureau' => BureauName::Cibil])
+        ->seoMeta()->create(['canonical_url' => url('/cibil-score-guide')]);
+
+    $this->get('/credit-score/cibil')->assertSee('<link rel="canonical" href="'.url('/cibil-score-guide').'">', false);
+    expect($this->get('/sitemap.xml')->getContent())
+        ->toContain('<loc>'.url('/cibil-score-guide').'</loc>')
+        ->not->toContain('<loc>'.route('credit-score.show', ['bureau' => 'cibil']).'</loc>');
+});
+
 it('uses the default heading when a page row has none', function () {
     CreditScorePage::factory()->create(['bureau' => BureauName::Equifax, 'title' => null, 'body' => '<p>Equifax body.</p>']);
 

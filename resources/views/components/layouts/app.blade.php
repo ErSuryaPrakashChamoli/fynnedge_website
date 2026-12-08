@@ -17,6 +17,7 @@
         if ($pageSeoOverride) {
             $title = $pageSeoOverride->seoTitle() ?: ($title ?? null);
             $description = $pageSeoOverride->seoDescription() ?: ($description ?? null);
+            $keywords = $pageSeoOverride->seoKeywords() ?: ($keywords ?? null);
             $canonical = $pageSeoOverride->seoCanonicalUrl() ?: ($canonical ?? null);
             $robots = $pageSeoOverride->seoRobots() ?: ($robots ?? null);
             $ogImage = $pageSeoOverride->seoOgImageUrl() ?: ($ogImage ?? null);
@@ -89,6 +90,9 @@
     {{-- A page's own title renders exactly as set — no site-name suffix. Only a page with no title falls back to "site name — tagline". --}}
     <title>{{ isset($title) ? $resolvedTitle : $resolvedTitle.' — '.$siteBranding['tagline'] }}</title>
     <meta name="description" content="{{ $resolvedDescription }}">
+    @if (filled($keywords ?? null))
+        <meta name="keywords" content="{{ $keywords }}">
+    @endif
     {{-- A page can only ever be LESS indexable than the sitewide setting: --}}
     {{-- SearchEngineIndexing forces noindex when the switch is off, whatever this page asked for. --}}
     <meta name="robots" content="{{ \App\Support\Seo\SearchEngineIndexing::metaRobots($robots ?? null) }}">

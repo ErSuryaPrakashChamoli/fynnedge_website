@@ -1,4 +1,4 @@
-<x-layouts.app handles-faqs :title="$page->seoTitle()" :description="$page->seoDescription()" :canonical="$page->seoCanonicalUrl()" :og-image="$page->seoOgImageUrl()" :social="$page->seoSocial()" :robots="$page->seoRobots()" :structured-data="$page->seoStructuredData()" :page-type="$page->seoPageType()" :schema-template="$page->seoSchemaTemplate()" :schema-nodes="$schemaNodes">
+<x-layouts.app handles-faqs :title="$page->seoTitle()" :description="$page->seoDescription()" :keywords="$page->seoKeywords()" :canonical="$page->seoCanonicalUrl()" :og-image="$page->seoOgImageUrl()" :social="$page->seoSocial()" :robots="$page->seoRobots()" :structured-data="$page->seoStructuredData()" :page-type="$page->seoPageType()" :schema-template="$page->seoSchemaTemplate()" :schema-nodes="$schemaNodes">
     @php
         /*
             Title, intro, body, SEO and FAQs: this page's row in Website Pages →

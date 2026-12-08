@@ -361,9 +361,9 @@ final class AdminGuide
                 'related' => [Pages\CalculatorPagesSettings::class],
             ],
             Resources\CreditScorePages\CreditScorePageResource::class => [
-                'summary' => 'The long-form content shown further down each credit bureau\'s free credit score page.',
-                'purpose' => 'These are fixed pages, one for each bureau: CIBIL, Experian, Equifax and CRIF.',
-                'when' => 'Use it to improve the explanation on a credit score page.',
+                'summary' => 'The SEO content shown below the credit score check on each credit bureau\'s free credit score page, with that page\'s SEO title, meta description and keywords.',
+                'purpose' => 'These are fixed pages, one for each bureau: CIBIL, Experian, Equifax and CRIF. The content editor supports headings, lists, tables, links and images.',
+                'when' => 'Use it to add or improve a credit score page\'s content and meta tags, or to let search engines index the page.',
                 'website' => 'The content appears on each bureau\'s score page, for example /credit-score/cibil.',
                 'related' => [Pages\CreditScorePageSettings::class],
             ],

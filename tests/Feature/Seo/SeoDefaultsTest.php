@@ -99,6 +99,19 @@ it('chooses the twitter card type from the image unless an admin pins one', func
     expect(SeoDefaults::twitterCard(null))->toBe('summary');
 });
 
+it('renders a page\'s meta keywords once, without blanks or repeats', function () {
+    $article = articleWithSeo(['keywords' => ' home loan,EMI ,, Home Loan,emi calculator ']);
+
+    $this->get(route('resources.show', $article))
+        ->assertSee('<meta name="keywords" content="home loan, EMI, emi calculator">', false);
+});
+
+it('renders no keywords tag on a page without keywords', function () {
+    $article = articleWithSeo(['title' => 'No keywords here']);
+
+    $this->get(route('resources.show', $article))->assertDontSee('name="keywords"', false);
+});
+
 it('renders no image or description tags rather than empty ones', function () {
     $html = $this->get('/')->assertOk()->getContent();
 

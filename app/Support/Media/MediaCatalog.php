@@ -7,6 +7,7 @@ use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Authors\AuthorResource;
 use App\Filament\Resources\Banners\BannerResource;
 use App\Filament\Resources\CompanyPhotos\CompanyPhotoResource;
+use App\Filament\Resources\CreditScorePages\CreditScorePageResource;
 use App\Filament\Resources\HowItWorksSteps\HowItWorksStepResource;
 use App\Filament\Resources\Lenders\LenderResource;
 use App\Filament\Resources\LoanLandingPages\LoanLandingPageResource;
@@ -20,6 +21,7 @@ use App\Models\Article;
 use App\Models\Author;
 use App\Models\Banner;
 use App\Models\CompanyPhoto;
+use App\Models\CreditScorePage;
 use App\Models\HowItWorksStep;
 use App\Models\Lender;
 use App\Models\LoanLandingPage;
@@ -62,6 +64,7 @@ class MediaCatalog
         Author::class => AuthorResource::class,
         Page::class => PageResource::class,
         LoanLandingPage::class => LoanLandingPageResource::class,
+        CreditScorePage::class => CreditScorePageResource::class,
     ];
 
     /**

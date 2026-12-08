@@ -24,6 +24,23 @@ trait Seoable
         return $this->seoMeta?->description ?: ($this->summary ?? $this->excerpt ?? null);
     }
 
+    /**
+     * The record's meta keywords as one tidy, comma-separated string: blank
+     * entries and repeats (compared case-insensitively) dropped, so the tag
+     * never carries "loan, , Loan". Null when there are none, so the layout
+     * leaves the tag out entirely.
+     */
+    public function seoKeywords(): ?string
+    {
+        $keywords = collect(explode(',', (string) $this->seoMeta?->keywords))
+            ->map(fn (string $keyword): string => trim($keyword))
+            ->filter()
+            ->unique(fn (string $keyword): string => mb_strtolower($keyword))
+            ->implode(', ');
+
+        return $keywords !== '' ? $keywords : null;
+    }
+
     public function seoCanonicalUrl(): ?string
     {
         return $this->seoMeta?->canonical_url ?: null;

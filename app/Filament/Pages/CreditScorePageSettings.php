@@ -38,7 +38,8 @@ use Livewire\Attributes\Url;
  *
  * Whether search engines may index the page is saved separately through
  * CreditScoreIndexing, so resetting the wording never changes it. The page's
- * "About" section is edited under Content → Credit Score Pages.
+ * SEO content section, and the SEO meta tags that override the defaults set
+ * here, are edited under Content → Credit Score Pages.
  *
  * The check form's own steps (OTP, details, result) are not edited here.
  */
@@ -184,7 +185,7 @@ class CreditScorePageSettings extends Page
                 ]),
 
             Section::make('Search engines')
-                ->description('The browser tab title and description. {bureau} works here too.')
+                ->description('The default browser tab title and description. {bureau} works here too. An SEO title or meta description set for this page under Content → Credit Score Pages is used instead, and that screen also holds its keywords.')
                 ->columns(2)
                 ->components(array_values(array_filter([
                     $hindi ? null : Toggle::make('indexable')
