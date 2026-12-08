@@ -86,10 +86,12 @@ it('allows a new report from any bureau once 3 months have passed', function () 
 it('caps new reports at the yearly maximum even when the gap allows one', function () {
     config(['customer_portal.regeneration.every_months' => 1, 'customer_portal.regeneration.max_per_year' => 4]);
 
+    // Each step must outlast both the 1-month gap and the 30-day saved-score period,
+    // or that check shows the saved score and no new report is counted. "A month and
+    // a day" is only 29 days across February, so this used to fail from mid-December.
     foreach (range(1, 4) as $report) {
         limitedCheck();
-        $this->travel(1)->months();
-        $this->travel(1)->days();
+        $this->travel(ExperianSettings::DEFAULT_SCORE_REUSE_DAYS + 5)->days();
     }
 
     limitedCheck('equifax')->assertSee('A new credit report can be generated once every 1 months, up to 4 times a year');
