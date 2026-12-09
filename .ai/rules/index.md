@@ -12,7 +12,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Support/Privacy/**,app/Support/Analytics/**,resources/views/components/site/cookie-consent.blade.php | .ai/rules/analytics-views-components-site.md |
 | app/Support/Analytics/** | .ai/rules/analytics.md |
 | routes/external.php,config/auth.php,app/Support/ApiClients/**,app/Models/ApiClient.php,app/Filament/Resources/ApiClients/** | .ai/rules/api-clients.md |
-| routes/external.php,app/Http/Controllers/Api/V1/ExperianController.php,app/Http/Requests/Api/V1/StoreExternalExperianCheckRequest.php,app/Http/Requests/Api/V1/StoreExperianCheckRequest.php | .ai/rules/api-v1.md |
+| routes/external.php,app/Http/Controllers/Api/V1/ExperianController.php,app/Http/Requests/Api/V1/StoreExperianCheckRequest.php | .ai/rules/api-v1.md |
 | app/Filament/**/FileUpload*,config/filesystems.php, app/Filament/** | .ai/rules/app-filament.md |
 | app/Http/Controllers/** | .ai/rules/app-http-controllers.md |
 | app/Models/Article.php, app/Models/Setting.php | .ai/rules/app-models.md |

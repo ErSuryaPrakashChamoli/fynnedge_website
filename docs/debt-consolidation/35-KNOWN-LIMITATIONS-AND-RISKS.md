@@ -39,7 +39,7 @@
 
 | # | Defect | Evidence | Effect on this release |
 | --- | --- | --- | --- |
-| P-01 | **External Experian API routes are missing.** `ExternalExperianApiTest` (15 tests) calls `/api/v1/external/experian/*`, but no route is registered in `routes/external.php`, so the tests get 404. A request class for it exists (`StoreExternalExperianCheckRequest`). | Same 15 failures on the clean baseline `084825b` and on the branch; the branch does not touch Experian (`20-…`) | None on DC. The Experian external API does not work for LMS callers. Engineering for the Experian module should be told. |
+| P-01 | ~~External Experian API routes are missing.~~ **Resolved 8 Dec 2026**: the external Experian API was rolled back on 17 Oct 2026 and is not in the approved scope (Owner decision). The orphaned `ExternalExperianApiTest` and `StoreExternalExperianCheckRequest`, committed by mistake, were removed. The external API is CIBIL-only (`/api/v1/external/cibil/*`). | Same 15 failures on the clean baseline `084825b` and on the branch; the branch does not touch Experian (`20-…`) | None on DC. The Experian external API does not work for LMS callers. Engineering for the Experian module should be told. |
 | P-02 | `PublicRateDisplayTest` fails between 00:00 and 05:30 IST (UTC/IST date boundary) | Reproduced on the clean baseline at acceptance; passes outside that window (runs 5 and 7) | None on DC; a test-timing defect in the rates module |
 | P-03 | `/contact` meta description is 36 characters | Crawl (`28-…`) | SEO only |
 
