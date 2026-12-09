@@ -180,9 +180,10 @@ new class extends Component
     /**
      * This loan type's EMI calculator "About" heading and body from Content →
      * Calculator Pages (key `emi/{category}`), falling back to the product's
-     * calculator_explanation, then its summary.
+     * calculator_explanation, then its summary, plus that page's extra
+     * sections above and below it.
      *
-     * @return array{heading: string, body: ?string}
+     * @return array{heading: string, body: ?string, sections_before: list<array{heading: ?string, body: string}>, sections_after: list<array{heading: ?string, body: string}>}
      */
     #[Computed]
     public function about(): array
@@ -728,6 +729,8 @@ new class extends Component
     @if ($this->showLoanDetails && $this->product)
         @php($product = $this->product)
         <div class="mt-14 border-t border-line pt-10">
+            <x-site.content-sections :sections="$this->about['sections_before']" class="mb-10" />
+
             <h2 class="font-display text-2xl font-semibold text-ink">{{ $this->about['heading'] }}</h2>
 
             @if ($this->about['body'])
@@ -811,6 +814,8 @@ new class extends Component
                     </div>
                 </div>
             </div>
+
+            <x-site.content-sections :sections="$this->about['sections_after']" class="mt-10" />
 
             <div class="mt-10 flex flex-wrap gap-3">
                 @if ($this->eligibilityUrl)

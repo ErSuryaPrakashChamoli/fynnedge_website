@@ -176,6 +176,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Modules/Customers/Actions/MatchCustomerForBureauRequest.php,app/Http/Requests/Api/V1/StoreExternalCibilCheckRequest.php,app/Http/Controllers/Api/V1/CibilController.php | .ai/rules/v1.md |
 | app/Models/VideoTestimonial.php,app/Support/Testimonials/**,app/Filament/Resources/VideoTestimonials/**,resources/views/components/site/video-testimonial*.blade.php | .ai/rules/video-testimonials-views-components-site.md |
 | config/filesystems.php,resources/views/components/layouts/app.blade.php,tests/** | .ai/rules/views-components-layouts.md |
+| app/Filament/Schemas/ContentSectionsRepeater.php,app/Models/Concerns/HasContentSections.php,app/Support/Pages/PageSections.php,app/Models/CreditScorePage.php,app/Models/CalculatorPage.php,resources/views/components/site/content-sections.blade.php,resources/views/components/site/calculator-explainer.blade.php | .ai/rules/views-components-site-views-components-site.md |
 | resources/views/components/site/banner-carousel.blade.php,resources/views/home.blade.php | .ai/rules/views-components-site-views.md |
 | app/Support/Calculators/**,app/Http/Controllers/LoanProductController.php,resources/views/loans/**,resources/views/components/site/flexi-hybrid-hero.blade.php | .ai/rules/views-components-site.md |
 | database/seeders/FlexiHybridTermLoanSeeder.php,app/Support/Calculators/FlexiHybrid*.php,resources/views/components/⚡flexi-hybrid-calculator.blade.php | .ai/rules/views-components.md |

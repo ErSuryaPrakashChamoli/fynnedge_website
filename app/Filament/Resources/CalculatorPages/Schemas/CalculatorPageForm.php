@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CalculatorPages\Schemas;
 
+use App\Filament\Schemas\ContentSectionsRepeater;
 use App\Filament\Schemas\HindiTranslationSection;
 use App\Models\CalculatorPage;
 use App\Support\Calculators\CalculatorCatalog;
@@ -14,6 +15,11 @@ use Filament\Schemas\Schema;
 
 class CalculatorPageForm
 {
+    /**
+     * Images inserted in the extra sections are uploaded here, on the public disk.
+     */
+    public const ATTACHMENTS_DIRECTORY = 'calculator-pages';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -53,8 +59,9 @@ class CalculatorPageForm
                     ->helperText('Optional — leave blank to use the default heading, e.g. "About the Home Loan EMI Calculator".'),
                 RichEditor::make('body')
                     ->label('About Calculator')
-                    ->helperText('Shown below the calculator. Leave empty to hide the section — loan calculators then fall back to the Loan Product\'s "EMI calculation explanation". Changes go live immediately.')
+                    ->helperText('Shown below the calculator. Leave empty to hide the section — loan calculators then fall back to the Loan Product\'s "EMI calculation explanation". Use "Add section" below for more sections. Changes go live immediately.')
                     ->columnSpanFull(),
+                ContentSectionsRepeater::make('sections', self::ATTACHMENTS_DIRECTORY),
                 HindiTranslationSection::make([
                     TextInput::make('heading_hi')
                         ->label('Headline (Hindi)')
@@ -73,6 +80,7 @@ class CalculatorPageForm
                     TextInput::make('title_hi')
                         ->label('"About" section heading (Hindi)'),
                     HindiTranslationSection::richEditor('body_hi', 'About Calculator (Hindi)'),
+                    ContentSectionsRepeater::make('sections_hi', self::ATTACHMENTS_DIRECTORY, hindi: true),
                 ])->columns(2),
             ]);
     }

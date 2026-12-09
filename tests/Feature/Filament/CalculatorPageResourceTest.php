@@ -6,6 +6,8 @@ use App\Filament\Resources\CalculatorPages\Pages\ListCalculatorPages;
 use App\Models\CalculatorPage;
 use App\Models\User;
 use App\Support\Calculators\CalculatorCatalog;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -53,6 +55,40 @@ it('creates About content for a loan calculator page', function () {
     expect(CalculatorPage::query()->where('calculator_key', 'emi/home-loan')->value('body'))
         ->toContain('TEST ABOUT HOME LOAN EMI CALCULATOR CONTENT');
 });
+
+it('adds more sections to a calculator page', function () {
+    $page = CalculatorPage::factory()->create(['calculator_key' => 'gst']);
+
+    Livewire::test(EditCalculatorPage::class, ['record' => $page->getRouteKey()])
+        ->fillForm(['sections' => [
+            ['heading' => 'GST rates in India', 'body' => '<p>Most goods fall in one of four slabs.</p>'],
+            ['heading' => 'Inclusive or exclusive?', 'body' => '<p>Check which one your invoice shows.</p>'],
+        ]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($page->fresh()->sections)->sequence(
+        fn ($section) => $section->heading->toBe('GST rates in India')->body->toContain('Most goods fall in one of four slabs.'),
+        fn ($section) => $section->heading->toBe('Inclusive or exclusive?')->body->toContain('Check which one your invoice shows.'),
+    );
+});
+
+it('uploads images in an added section to the public disk', function (string $field, int $item) {
+    $undoRepeaterFake = Repeater::fake();
+    $page = CalculatorPage::factory()->create([
+        'calculator_key' => 'gst',
+        $field => [['heading' => 'GST rates', 'body' => '<p>Four slabs.</p>']],
+    ]);
+
+    Livewire::test(EditCalculatorPage::class, ['record' => $page->getRouteKey()])
+        ->assertFormFieldExists($field.'.'.$item.'.body', fn (RichEditor $editor): bool => $editor->getFileAttachmentsDiskName() === 'public'
+            && $editor->getFileAttachmentsDirectory() === 'calculator-pages');
+
+    $undoRepeaterFake();
+})->with([
+    'English sections, after the main content item' => ['sections', 1],
+    'Hindi sections, which have no main content item' => ['sections_hi', 0],
+]);
 
 it('rejects a calculator key that is not a real calculator page', function () {
     Livewire::test(CreateCalculatorPage::class)

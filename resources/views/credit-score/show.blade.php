@@ -69,6 +69,6 @@
             </div>
         </div>
 
-        <x-site.calculator-explainer :heading="$about['heading']" :body="$about['body']" />
+        <x-site.calculator-explainer :heading="$about['heading']" :body="$about['body']" :sections-before="$about['sections_before']" :sections-after="$about['sections_after']" />
     </section>
 </x-layouts.app>

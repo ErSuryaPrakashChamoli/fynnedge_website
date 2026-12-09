@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentSections;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\HasTranslations;
 use App\Support\Calculators\CalculatorCatalog;
@@ -20,15 +21,25 @@ use Illuminate\Database\Eloquent\Model;
  *
  * The row can also override the page's own headline, introduction and meta
  * title/description; blank fields keep the shared wording from
- * CalculatorPagesContent (Website Settings → Calculators Page).
+ * CalculatorPagesContent (Website Settings → Calculators Page). Extra content
+ * sections the admin adds render above or below the "About" body, wherever
+ * the admin placed it (HasContentSections).
  */
-#[Fillable(['calculator_key', 'heading', 'description', 'meta_title', 'meta_description', 'title', 'body', 'heading_hi', 'description_hi', 'meta_title_hi', 'meta_description_hi', 'title_hi', 'body_hi'])]
+#[Fillable(['calculator_key', 'heading', 'description', 'meta_title', 'meta_description', 'title', 'body', 'sections', 'heading_hi', 'description_hi', 'meta_title_hi', 'meta_description_hi', 'title_hi', 'body_hi', 'sections_hi'])]
 class CalculatorPage extends Model
 {
     /** @use HasFactory<CalculatorPageFactory> */
-    use HasFactory, HasPublicId, HasTranslations;
+    use HasContentSections, HasFactory, HasPublicId, HasTranslations;
 
     public const CONTENT_FIELDS = ['heading', 'description', 'meta_title', 'meta_description'];
+
+    protected function casts(): array
+    {
+        return [
+            'sections' => 'array',
+            'sections_hi' => 'array',
+        ];
+    }
 
     /**
      * Gives every page in CalculatorCatalog a (blank) row, so the admin list
@@ -65,23 +76,25 @@ class CalculatorPage extends Model
     }
 
     /**
-     * The "About" section for a calculator page. A body that is blank once
-     * the editor's empty markup is stripped counts as no content, so the
-     * page can hide the section instead of showing a heading with nothing
-     * under it.
+     * The "About" section for a calculator page, and the extra sections the
+     * admin added above and below it. A body that is blank once the editor's empty markup is
+     * stripped counts as no content, so the page can hide the section instead
+     * of showing a heading with nothing under it. The fallback body (the loan
+     * type's shared explanation) never brings sections with it.
      *
-     * @return array{heading: string, body: ?string}
+     * @return array{heading: string, body: ?string, sections_before: list<array{heading: ?string, body: string}>, sections_after: list<array{heading: ?string, body: string}>}
      */
     public static function aboutFor(string $pageKey, string $defaultHeading, ?string $fallbackBody = null): array
     {
         $page = self::query()->where('calculator_key', $pageKey)->first();
 
         $body = collect([$page?->body, $fallbackBody])
-            ->first(fn (?string $html): bool => trim(html_entity_decode(strip_tags((string) $html, '<img><iframe><video><table>')), " \n\r\t\v\0\u{A0}") !== '');
+            ->first(fn (?string $html): bool => self::hasVisibleContent($html));
 
         return [
             'heading' => filled($page?->title) ? $page->title : $defaultHeading,
             'body' => $body,
+            ...($page?->sectionsAroundMainContent() ?? ['sections_before' => [], 'sections_after' => []]),
         ];
     }
 
@@ -97,6 +110,7 @@ class CalculatorPage extends Model
             'meta_description',
             'title',
             'body',
+            'sections',
         ];
     }
 }
