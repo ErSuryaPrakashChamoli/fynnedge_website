@@ -355,14 +355,14 @@ final class AdminGuide
             ],
             Resources\CalculatorPages\CalculatorPageResource::class => [
                 'summary' => 'The "About this calculator" text and the SEO settings for each calculator page.',
-                'purpose' => 'There is one fixed page for each calculator. You can edit these pages, but you cannot add new calculators here.',
+                'purpose' => 'There is one fixed page for each calculator. You can edit these pages and use "Add section" to add more content below the "About" text, but you cannot add new calculators here.',
                 'when' => 'Use it to improve a calculator page\'s explanation or how it appears in search results.',
                 'website' => 'The text appears on each calculator page, for example /calculators/emi/home-loan.',
                 'related' => [Pages\CalculatorPagesSettings::class],
             ],
             Resources\CreditScorePages\CreditScorePageResource::class => [
                 'summary' => 'The SEO content shown below the credit score check on each credit bureau\'s free credit score page, with that page\'s SEO title, meta description and keywords.',
-                'purpose' => 'These are fixed pages, one for each bureau: CIBIL, Experian, Equifax and CRIF. The content editor supports headings, lists, tables, links and images.',
+                'purpose' => 'These are fixed pages, one for each bureau: CIBIL, Experian, Equifax and CRIF. The content editor supports headings, lists, tables, links and images, and "Add section" adds more sections below it.',
                 'when' => 'Use it to add or improve a credit score page\'s content and meta tags, or to let search engines index the page.',
                 'website' => 'The content appears on each bureau\'s score page, for example /credit-score/cibil.',
                 'related' => [Pages\CreditScorePageSettings::class],

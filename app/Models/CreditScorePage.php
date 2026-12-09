@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentSections;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Seoable;
@@ -15,21 +16,24 @@ use Illuminate\Database\Eloquent\Model;
  * Admin-editable SEO content, one row per /credit-score/{bureau} page, keyed
  * by its bureau (the page's path under /credit-score) so every page's content
  * is independent — the same shape as CalculatorPage. Its heading and rich body
- * render below the check form, and its SEO section (seo_metas, via Seoable)
+ * render below the check form, among any extra sections the admin added
+ * (HasContentSections), and its SEO section (seo_metas, via Seoable)
  * sets the page's meta tags, falling back to the meta title and description in
  * CreditScorePageContent, which also keeps the heading and intro above the
  * check form.
  */
-#[Fillable(['bureau', 'title', 'body', 'title_hi', 'body_hi'])]
+#[Fillable(['bureau', 'title', 'body', 'sections', 'title_hi', 'body_hi', 'sections_hi'])]
 class CreditScorePage extends Model
 {
     /** @use HasFactory<CreditScorePageFactory> */
-    use HasFactory, HasPublicId, HasTranslations, Seoable;
+    use HasContentSections, HasFactory, HasPublicId, HasTranslations, Seoable;
 
     protected function casts(): array
     {
         return [
             'bureau' => BureauName::class,
+            'sections' => 'array',
+            'sections_hi' => 'array',
         ];
     }
 
@@ -43,22 +47,21 @@ class CreditScorePage extends Model
     }
 
     /**
-     * The content section for a bureau page, from its row (forBureau()). A
+     * The content below the check for a bureau page, from its row
+     * (forBureau()): the main heading and body, and the extra sections above
+     * and below it. A
      * body that is blank once the editor's empty markup is stripped counts as
-     * no content, so the page hides the section instead of showing a heading
-     * with nothing under it.
+     * no content, so the page hides it instead of showing a heading with
+     * nothing under it.
      *
-     * @return array{heading: string, body: ?string}
+     * @return array{heading: string, body: ?string, sections_before: list<array{heading: ?string, body: string}>, sections_after: list<array{heading: ?string, body: string}>}
      */
     public static function aboutFor(BureauName $bureau, ?self $page): array
     {
-        $body = trim(html_entity_decode(strip_tags((string) $page?->body, '<img><iframe><video><table>')), " \n\r\t\v\0\u{A0}") !== ''
-            ? $page->body
-            : null;
-
         return [
             'heading' => filled($page?->title) ? $page->title : self::defaultHeading($bureau),
-            'body' => $body,
+            'body' => self::hasVisibleContent($page?->body) ? $page->body : null,
+            ...($page?->sectionsAroundMainContent() ?? ['sections_before' => [], 'sections_after' => []]),
         ];
     }
 
@@ -75,6 +78,7 @@ class CreditScorePage extends Model
         return [
             'title',
             'body',
+            'sections',
         ];
     }
 }

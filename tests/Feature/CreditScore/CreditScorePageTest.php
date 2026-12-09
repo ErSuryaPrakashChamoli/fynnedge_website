@@ -5,8 +5,10 @@ use App\Models\CreditScorePage;
 use App\Models\Faq;
 use App\Models\Setting;
 use App\Modules\CreditScore\Enums\BureauName;
+use App\Support\Localization\SiteLocale;
 use App\Support\Pages\CreditScoreIndexing;
 use App\Support\Pages\CreditScorePageContent;
+use App\Support\Pages\PageSections;
 
 it('gives every bureau page its own heading, content, meta tags and robots value', function () {
     Setting::set(CreditScorePageContent::settingKey(BureauName::Cibil), [
@@ -69,6 +71,65 @@ it('hides the About section when the body is only empty editor markup', function
     CreditScorePage::factory()->create(['bureau' => BureauName::Crif, 'title' => 'About CRIF', 'body' => '<p>&nbsp;</p>']);
 
     $this->get('/credit-score/crif')->assertOk()->assertDontSee('About CRIF');
+});
+
+it('shows the added sections even when the main content is empty, leaving out a section with no content', function () {
+    CreditScorePage::factory()->create([
+        'bureau' => BureauName::Crif,
+        'title' => 'About CRIF',
+        'body' => '<p>&nbsp;</p>',
+        'sections' => [
+            ['heading' => 'CRIF score ranges', 'body' => '<p>CRIF scores run from 300 to 900.</p>'],
+            ['heading' => 'Empty CRIF section', 'body' => '<p></p>'],
+            ['heading' => null, 'body' => '<p>Unheaded CRIF note.</p>'],
+        ],
+    ]);
+
+    $this->get('/credit-score/crif')
+        ->assertOk()
+        ->assertSeeInOrder(['CRIF score ranges', 'CRIF scores run from 300 to 900.', 'Unheaded CRIF note.'])
+        ->assertDontSee('About CRIF')
+        ->assertDontSee('Empty CRIF section');
+});
+
+it('shows Hindi visitors the Hindi sections, and the English ones while there are none', function () {
+    CreditScorePage::factory()->create([
+        'bureau' => BureauName::Cibil,
+        'sections' => [['heading' => 'What affects your score', 'body' => '<p>Repayment history.</p>']],
+        'sections_hi' => [['heading' => 'आपके स्कोर पर क्या असर डालता है', 'body' => '<p>भुगतान इतिहास।</p>']],
+    ]);
+    CreditScorePage::factory()->create([
+        'bureau' => BureauName::Experian,
+        'sections' => [['heading' => 'Experian score ranges', 'body' => '<p>Experian ranges.</p>']],
+    ]);
+
+    $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')->get('/credit-score/cibil')
+        ->assertSee(['आपके स्कोर पर क्या असर डालता है', 'भुगतान इतिहास।'])
+        ->assertDontSee('What affects your score');
+    $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')->get('/credit-score/experian')
+        ->assertSee(['Experian score ranges', 'Experian ranges.']);
+});
+
+it('shows the main content where the admin moved it among the sections, and in the same place for Hindi visitors', function () {
+    CreditScorePage::factory()->create([
+        'bureau' => BureauName::Cibil,
+        'title' => 'Main CIBIL heading',
+        'body' => '<p>Main CIBIL body.</p>',
+        'sections' => [
+            ['heading' => 'Section one', 'body' => '<p>Section one body.</p>'],
+            PageSections::mainContentMarker(),
+            ['heading' => 'Section two', 'body' => '<p>Section two body.</p>'],
+        ],
+        'sections_hi' => [
+            ['heading' => 'खंड एक', 'body' => '<p>खंड एक का विवरण।</p>'],
+            ['heading' => 'खंड दो', 'body' => '<p>खंड दो का विवरण।</p>'],
+        ],
+    ]);
+
+    $this->get('/credit-score/cibil')
+        ->assertSeeInOrder(['Section one', 'Section one body.', 'Main CIBIL heading', 'Main CIBIL body.', 'Section two', 'Section two body.']);
+    $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')->get('/credit-score/cibil')
+        ->assertSeeInOrder(['खंड एक', 'Main CIBIL body.', 'खंड दो']);
 });
 
 it('opens an opted-in page to search engines in robots.txt and the sitemap, and no other page', function () {

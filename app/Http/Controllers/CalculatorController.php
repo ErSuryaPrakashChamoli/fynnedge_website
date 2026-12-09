@@ -150,11 +150,12 @@ class CalculatorController extends Controller
     }
 
     /**
-     * The page's "About" heading and body. The heading defaults to "About the
-     * {calculator name}" from CalculatorCatalog unless the page has its own
-     * admin-editable default (Eligibility/Prepayment's about_heading).
+     * The page's "About" heading and body, and its extra sections. The heading
+     * defaults to "About the {calculator name}" from CalculatorCatalog unless
+     * the page has its own admin-editable default (Eligibility/Prepayment's
+     * about_heading).
      *
-     * @return array{heading: string, body: ?string}
+     * @return array{heading: string, body: ?string, sections_before: list<array{heading: ?string, body: string}>, sections_after: list<array{heading: ?string, body: string}>}
      */
     private function aboutFor(string $pageKey, ?string $defaultHeading = null, ?string $fallbackBody = null): array
     {

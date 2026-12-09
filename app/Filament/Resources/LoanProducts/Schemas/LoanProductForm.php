@@ -153,7 +153,7 @@ class LoanProductForm
                             ->columnSpanFull(),
                         RichEditor::make('calculator_explanation')
                             ->label('EMI calculation explanation')
-                            ->helperText('Fallback "About" copy for this loan type\'s EMI, Eligibility and Prepayment calculator pages. Content → Calculator Pages overrides it per calculator page.')
+                            ->helperText('Fallback "About" copy for this loan type\'s EMI, Eligibility and Prepayment calculator pages. Website Pages → Calculator Pages overrides it per calculator page.')
                             ->columnSpanFull(),
                     ]),
 

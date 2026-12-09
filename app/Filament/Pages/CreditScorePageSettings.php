@@ -3,7 +3,9 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Clusters\Concerns\BelongsToAdminModule;
+use App\Filament\Resources\CreditScorePages\CreditScorePageResource;
 use App\Filament\Schemas\HindiTranslationSection;
+use App\Models\CreditScorePage;
 use App\Models\Setting;
 use App\Modules\CreditScore\Enums\BureauName;
 use App\Support\Pages\CreditScoreIndexing;
@@ -39,7 +41,7 @@ use Livewire\Attributes\Url;
  * Whether search engines may index the page is saved separately through
  * CreditScoreIndexing, so resetting the wording never changes it. The page's
  * SEO content section, and the SEO meta tags that override the defaults set
- * here, are edited under Content → Credit Score Pages.
+ * here, are edited under Website Pages → Credit Score Pages.
  *
  * The check form's own steps (OTP, details, result) are not edited here.
  */
@@ -185,7 +187,7 @@ class CreditScorePageSettings extends Page
                 ]),
 
             Section::make('Search engines')
-                ->description('The default browser tab title and description. {bureau} works here too. An SEO title or meta description set for this page under Content → Credit Score Pages is used instead, and that screen also holds its keywords.')
+                ->description('The default browser tab title and description. {bureau} works here too. An SEO title or meta description set for this page under Website Pages → Credit Score Pages is used instead, and that screen also holds its keywords.')
                 ->columns(2)
                 ->components(array_values(array_filter([
                     $hindi ? null : Toggle::make('indexable')
@@ -261,6 +263,22 @@ class CreditScorePageSettings extends Page
     }
 
     /**
+     * Where this bureau page's content below the check, and its extra
+     * sections, are edited: its Credit Score Pages entry, or a new entry when
+     * it has none yet. Null when this admin may not edit it.
+     */
+    private function contentEditorUrl(): ?string
+    {
+        $page = CreditScorePage::query()->where('bureau', $this->editingBureau()->value)->first();
+
+        if ($page) {
+            return CreditScorePageResource::canEdit($page) ? CreditScorePageResource::getUrl('edit', ['record' => $page]) : null;
+        }
+
+        return CreditScorePageResource::canCreate() ? CreditScorePageResource::getUrl('create') : null;
+    }
+
+    /**
      * @return array<int, Action>
      */
     protected function getHeaderActions(): array
@@ -280,6 +298,11 @@ class CreditScorePageSettings extends Page
                 ->label('View page')
                 ->color('gray')
                 ->url(route('credit-score.show', ['bureau' => $this->editingBureau()]), shouldOpenInNewTab: true),
+            Action::make('content')
+                ->label('Edit content below the check')
+                ->color('gray')
+                ->url(fn (): ?string => $this->contentEditorUrl())
+                ->visible(fn (): bool => $this->contentEditorUrl() !== null),
             Action::make('reset')
                 ->label('Reset to defaults')
                 ->color('gray')

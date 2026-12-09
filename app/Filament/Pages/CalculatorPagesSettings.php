@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Clusters\Concerns\BelongsToAdminModule;
+use App\Filament\Resources\CalculatorPages\CalculatorPageResource;
 use App\Filament\Schemas\HindiTranslationSection;
 use App\Models\Setting;
 use App\Support\Calculators\CalculatorIndexing;
@@ -50,14 +51,14 @@ class CalculatorPagesSettings extends Page
      */
     private const SECTIONS = [
         'index' => ['All calculators page (/calculators)', 'The directory page listing every calculator.'],
-        'emi' => ['Loan EMI calculators', 'Shared by every loan type — write {loan} wherever the loan name should appear, e.g. "{loan} EMI Calculator" shows as "Home Loan EMI Calculator". To give one page its own headline, edit it under Content → Calculator Pages.'],
+        'emi' => ['Loan EMI calculators', 'Shared by every loan type — write {loan} wherever the loan name should appear, e.g. "{loan} EMI Calculator" shows as "Home Loan EMI Calculator". To give one page its own headline, edit it under Website Pages → Calculator Pages.'],
         'eligibility' => ['Loan eligibility calculators', 'Shared by the Personal Loan and Home Loan pages — {loan} becomes the loan name.'],
         'prepayment' => ['Loan prepayment calculators', 'Shared by every loan type — {loan} becomes the loan name.'],
-        'fixed_deposit' => ['Fixed Deposit Calculator', 'The "About this calculator" text is under Content → Calculator Pages.'],
-        'sip' => ['SIP Calculator', 'The "About this calculator" text is under Content → Calculator Pages.'],
-        'daily_sip' => ['Daily SIP Calculator', 'The "About this calculator" text is under Content → Calculator Pages.'],
-        'gst' => ['GST Calculator', 'The "About this calculator" text is under Content → Calculator Pages.'],
-        'debt_consolidation' => ['Debt Consolidation Savings Calculator', 'The "About this calculator" text is under Content → Calculator Pages.'],
+        'fixed_deposit' => ['Fixed Deposit Calculator', 'The "About this calculator" text is under Website Pages → Calculator Pages.'],
+        'sip' => ['SIP Calculator', 'The "About this calculator" text is under Website Pages → Calculator Pages.'],
+        'daily_sip' => ['Daily SIP Calculator', 'The "About this calculator" text is under Website Pages → Calculator Pages.'],
+        'gst' => ['GST Calculator', 'The "About this calculator" text is under Website Pages → Calculator Pages.'],
+        'debt_consolidation' => ['Debt Consolidation Savings Calculator', 'The "About this calculator" text is under Website Pages → Calculator Pages.'],
     ];
 
     protected string $view = 'filament.pages.calculator-pages-settings';
@@ -227,6 +228,11 @@ class CalculatorPagesSettings extends Page
                 ->label('View page')
                 ->color('gray')
                 ->url(route('calculators.index'), shouldOpenInNewTab: true),
+            Action::make('content')
+                ->label('Edit each page\'s content')
+                ->color('gray')
+                ->url(fn (): string => CalculatorPageResource::getUrl('index'))
+                ->visible(fn (): bool => CalculatorPageResource::canViewAny()),
             Action::make('reset')
                 ->label('Reset to defaults')
                 ->color('gray')

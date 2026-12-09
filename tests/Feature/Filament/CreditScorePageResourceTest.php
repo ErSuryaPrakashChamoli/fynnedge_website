@@ -1,16 +1,22 @@
 <?php
 
+use App\Filament\Pages\CreditScorePageSettings;
+use App\Filament\Resources\CreditScorePages\CreditScorePageResource;
 use App\Filament\Resources\CreditScorePages\Pages\CreateCreditScorePage;
 use App\Filament\Resources\CreditScorePages\Pages\EditCreditScorePage;
 use App\Filament\Resources\CreditScorePages\Pages\ListCreditScorePages;
+use App\Filament\Schemas\ContentSectionsRepeater;
 use App\Models\CreditScorePage;
 use App\Models\Setting;
 use App\Models\User;
 use App\Modules\CreditScore\Enums\BureauName;
 use App\Support\Pages\CreditScoreIndexing;
 use App\Support\Pages\CreditScorePageContent;
+use App\Support\Pages\PageSections;
 use Database\Seeders\RoleSeeder;
 use Dom\HTMLDocument;
+use Filament\Actions\Testing\TestAction;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -102,6 +108,98 @@ it('shows SEO content saved from the editor below the credit score check, with i
     expect($content->querySelector('table td')?->textContent)->toBe('750+');
     expect($content->querySelector('img')?->getAttribute('alt'))->toBe('Score bands chart');
     expect($html)->toContain('Understanding your CIBIL score');
+});
+
+it('adds more sections below the content, each under its own heading, in the order given', function () {
+    $page = CreditScorePage::factory()->create(['bureau' => BureauName::Cibil, 'title' => 'Understanding your CIBIL score', 'body' => '<p>Main CIBIL copy.</p>']);
+
+    Livewire::test(EditCreditScorePage::class, ['record' => $page->getRouteKey()])
+        ->fillForm(['sections' => [
+            ['heading' => 'What affects your score', 'body' => '<p>Repayment history matters most.</p>'],
+            ['heading' => 'How to improve it', 'body' => '<ul><li><p>Pay on time</p></li></ul>'],
+        ]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(array_column($page->fresh()->sections, 'heading'))->toBe(['What affects your score', 'How to improve it']);
+    $this->get('/credit-score/cibil')
+        ->assertSeeInOrder([
+            'Understanding your CIBIL score', 'Main CIBIL copy.',
+            '<h2 class="font-display text-2xl font-semibold text-ink">What affects your score</h2>', 'Repayment history matters most.',
+            '<h2 class="font-display text-2xl font-semibold text-ink">How to improve it</h2>', 'Pay on time',
+        ], false);
+});
+
+it('moves a whole section down with its arrow button, and the page follows the new order', function () {
+    $undoRepeaterFake = Repeater::fake();
+    $page = CreditScorePage::factory()->create([
+        'bureau' => BureauName::Cibil,
+        'sections' => [
+            ['heading' => 'First section', 'body' => '<p>First body.</p>'],
+            ['heading' => 'Second section', 'body' => '<p>Second body.</p>'],
+        ],
+    ]);
+
+    Livewire::test(EditCreditScorePage::class, ['record' => $page->getRouteKey()])
+        ->assertFormFieldExists('sections', fn (Repeater $sections): bool => $sections->isReorderableWithButtons())
+        ->callAction(TestAction::make('moveDown')->schemaComponent('sections')->arguments(['item' => 1]))
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($page->fresh()->sections)->toBe([
+        PageSections::mainContentMarker(),
+        ['heading' => 'Second section', 'body' => '<p>Second body.</p>'],
+        ['heading' => 'First section', 'body' => '<p>First body.</p>'],
+    ]);
+    $this->get('/credit-score/cibil')->assertSeeInOrder(['Second section', 'Second body.', 'First section', 'First body.']);
+    $undoRepeaterFake();
+});
+
+it('lists the main content as an item that moves among the sections but cannot be deleted', function () {
+    $undoRepeaterFake = Repeater::fake();
+    $page = CreditScorePage::factory()->create([
+        'bureau' => BureauName::Cibil,
+        'title' => 'Main CIBIL heading',
+        'body' => '<p>Main CIBIL body.</p>',
+        'sections' => [['heading' => 'First section', 'body' => '<p>First body.</p>']],
+    ]);
+
+    Livewire::test(EditCreditScorePage::class, ['record' => $page->getRouteKey()])
+        ->assertSee(ContentSectionsRepeater::MAIN_CONTENT_LABEL)
+        ->assertActionHidden(TestAction::make('delete')->schemaComponent('sections')->arguments(['item' => 0]))
+        ->assertActionVisible(TestAction::make('delete')->schemaComponent('sections')->arguments(['item' => 1]))
+        ->callAction(TestAction::make('moveDown')->schemaComponent('sections')->arguments(['item' => 0]))
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($page->fresh()->sections)->toBe([
+        ['heading' => 'First section', 'body' => '<p>First body.</p>'],
+        PageSections::mainContentMarker(),
+    ]);
+    $this->get('/credit-score/cibil')->assertSeeInOrder(['First section', 'First body.', 'Main CIBIL heading', 'Main CIBIL body.']);
+    $undoRepeaterFake();
+});
+
+it('requires content in every added section', function () {
+    $undoRepeaterFake = Repeater::fake();
+    $page = CreditScorePage::factory()->create(['bureau' => BureauName::Cibil]);
+
+    Livewire::test(EditCreditScorePage::class, ['record' => $page->getRouteKey()])
+        ->fillForm(['sections' => [1 => ['heading' => 'Heading only', 'body' => null]]])
+        ->call('save')
+        ->assertHasFormErrors(['sections.1.body']);
+
+    expect($page->fresh()->sections)->toBeNull();
+    $undoRepeaterFake();
+});
+
+it('links the Credit Score Page settings to the bureau page\'s content editor', function () {
+    $experian = CreditScorePage::factory()->create(['bureau' => BureauName::Experian]);
+
+    Livewire::test(CreditScorePageSettings::class, ['bureau' => 'experian'])
+        ->assertActionHasUrl('content', CreditScorePageResource::getUrl('edit', ['record' => $experian]));
+    Livewire::test(CreditScorePageSettings::class, ['bureau' => 'crif'])
+        ->assertActionHasUrl('content', CreditScorePageResource::getUrl('create'));
 });
 
 it('saves the page\'s SEO title, meta description and keywords, which win over the Website Settings defaults', function () {

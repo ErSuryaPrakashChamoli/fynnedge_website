@@ -3,6 +3,7 @@
 use App\Enums\LoanCategory;
 use App\Models\CalculatorPage;
 use App\Models\LoanProduct;
+use App\Support\Pages\PageSections;
 
 it('shows the admin-written body on the fixed deposit calculator page', function () {
     CalculatorPage::factory()->create(['calculator_key' => 'fixed-deposit', 'body' => '<p>Unique FD marketing copy.</p>']);
@@ -126,6 +127,40 @@ it('hides the About section when the saved content is only empty editor markup',
     $this->get('/calculators/sip')
         ->assertOk()
         ->assertDontSee('About SIPs');
+});
+
+it('shows the added sections after the About content and before the call-to-action buttons', function () {
+    CalculatorPage::factory()->create([
+        'calculator_key' => 'gst',
+        'title' => 'Understanding GST',
+        'body' => '<p>GST copy.</p>',
+        'sections' => [
+            ['heading' => 'GST rates in India', 'body' => '<p>Four main slabs.</p>'],
+            ['heading' => 'Empty GST section', 'body' => '<p>&nbsp;</p>'],
+        ],
+    ]);
+
+    $this->get('/calculators/gst')
+        ->assertOk()
+        ->assertSeeInOrder(['Understanding GST', 'GST copy.', 'GST rates in India', 'Four main slabs.', 'Check Your Eligibility'])
+        ->assertDontSee('Empty GST section');
+});
+
+it('shows the added sections on the standard EMI calculator page, above the About content or after the comparison tables', function () {
+    seedCalculatorProduct(LoanCategory::PersonalLoan);
+    CalculatorPage::factory()->create([
+        'calculator_key' => 'emi/personal-loan',
+        'body' => '<p>TEST ABOUT PERSONAL LOAN EMI</p>',
+        'sections' => [
+            ['heading' => 'Before you calculate', 'body' => '<p>TEST SECTION ABOVE ABOUT</p>'],
+            PageSections::mainContentMarker(),
+            ['heading' => 'How EMI is worked out', 'body' => '<p>TEST EMI FORMULA SECTION</p>'],
+        ],
+    ]);
+
+    $this->get('/calculators/emi/personal-loan')
+        ->assertOk()
+        ->assertSeeInOrder(['TEST SECTION ABOVE ABOUT', 'TEST ABOUT PERSONAL LOAN EMI', 'Compare Rates &amp; Savings', 'How EMI is worked out', 'TEST EMI FORMULA SECTION'], false);
 });
 
 it('shows the About section on the Flexi Hybrid EMI calculator page', function () {

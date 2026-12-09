@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CreditScorePages\Schemas;
 
 use App\Filament\Pages\CreditScorePageSettings;
+use App\Filament\Schemas\ContentSectionsRepeater;
 use App\Filament\Schemas\HindiTranslationSection;
 use App\Filament\Schemas\HtmlBodyEditor;
 use App\Filament\Schemas\SeoFormSection;
@@ -53,13 +54,14 @@ class CreditScorePageForm
                     ->unique(CreditScorePage::class, 'bureau', ignoreRecord: true)
                     ->helperText('Which credit score page this content appears on. Each page has its own content — the CIBIL and Experian pages are edited separately.'),
                 Section::make('SEO content')
-                    ->description('Shown below the credit score check on this page, under its own heading. Leave the content empty to hide the section. The headline and introduction above the check are under Website Settings → Credit Score Page. Changes go live immediately.')
+                    ->description('Shown below the credit score check on this page, under its own heading. Leave the content empty to hide the section, and use "Add section" below it for more sections. The headline and introduction above the check are under Website Settings → Credit Score Page. Changes go live immediately.')
                     ->columnSpanFull()
                     ->components([
                         TextInput::make('title')
                             ->label('Section heading')
                             ->helperText('Optional — leave blank to use the default heading, e.g. "About the CIBIL score".'),
                         ...self::contentEditor('body', 'Content'),
+                        ContentSectionsRepeater::make('sections', self::ATTACHMENTS_DIRECTORY, self::TOOLBAR),
                     ]),
                 Section::make('Search engine indexing')
                     ->columnSpanFull()
@@ -80,6 +82,7 @@ class CreditScorePageForm
                     TextInput::make('title_hi')
                         ->label('Section heading (Hindi)'),
                     ...self::contentEditor('body_hi', 'Content (Hindi)'),
+                    ContentSectionsRepeater::make('sections_hi', self::ATTACHMENTS_DIRECTORY, self::TOOLBAR, hindi: true),
                 ]),
             ]);
     }

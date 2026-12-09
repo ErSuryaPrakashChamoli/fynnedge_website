@@ -19,7 +19,7 @@
 
         {{-- The standard EMI calculator renders its own "About" panel; only the Flexi Hybrid one needs it here. --}}
         @if ($about)
-            <x-site.calculator-explainer :heading="$about['heading']" :body="$about['body']" />
+            <x-site.calculator-explainer :heading="$about['heading']" :body="$about['body']" :sections-before="$about['sections_before']" :sections-after="$about['sections_after']" />
         @endif
     </section>
 </x-layouts.app>
