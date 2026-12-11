@@ -399,3 +399,50 @@ it('leaves an admin\'s own row alone when the October 2026 migration runs, and w
         ->and(Redirect::query()->where('source_path', '/career')->exists())->toBeFalse()
         ->and(Redirect::query()->where('source_path', '/comments/feed')->exists())->toBeFalse();
 });
+
+it('sends each URL from the December 2026 coverage reports to its equivalent page in one 301', function (string $reportedUrl, string $destination) {
+    $response = getExactPath($reportedUrl);
+
+    $response->assertMovedPermanently()->assertRedirect(url($destination));
+    expect(UrlPath::isRoutable($destination))->toBeTrue();
+})->with([
+    'renamed wedding loan page' => ['/loans/personal-loans/personal-loan-for-wedding-fynnedge-marriage-loan', '/loans/personal-loans/personal-wedding-loan-personal-marriage-loan'],
+    'car loan calculator' => ['/car-loan-calculator/', '/calculators/emi/car-loan'],
+    'duplicate car loan calculator' => ['/car-loan-calculator-3/', '/calculators/emi/car-loan'],
+    'home loan calculator' => ['/home-loan-calculator/', '/calculators/emi/home-loan'],
+    'business loan calculator' => ['/business-loan-calculator/', '/calculators/emi/business-loan'],
+    'duplicate business loan calculator' => ['/business-loan-calculator-2/', '/calculators/emi/business-loan'],
+    'EMI calculator' => ['/emi-calculator/', '/calculators'],
+    'duplicate business loan page' => ['/business-loan-2/', '/loans/business-loan'],
+    'flexi hybrid loan page' => ['/flexi-hybrid-loan/', '/loans/flexi-hybrid-term-loan'],
+    'blog index' => ['/blogs/', '/resources'],
+    'low interest personal loan article' => ['/how-to-take-a-low-interest-personal-loan-in-india-all-you-need-to-know/', '/loans/personal-loans'],
+    'low CIBIL score article' => ['/eligibility-for-personal-loan-with-a-low-cibil-score/', '/resources/can-i-avail-a-personal-loan-with-a-low-cibil-score'],
+    'car loan rates article' => ['/how-to-get-the-best-car-loan-interest-rates-in-india-in-2026-and-drive-your-dream-car-smartly/', '/loans/car-loan'],
+    '₹10 lakh article, percent-encoded as crawlers send it' => ['/reasons-to-apply-for-personal-loans-for-an-amount-up-to-%E2%82%B910-lakhs/', '/loans/personal-loans/10-lakh-personal-loan'],
+    'CIBIL score article' => ['/use-of-your-cibil-score-for-getting-a-low-interest-rate-loan/', '/resources/credit-score-and-why-it-matters'],
+    'loan rejection article' => ['/why-your-loan-gets-rejected-and-how-to-fix-it-in-2026/', '/resources/improve-loan-approval-chances'],
+    'business loan rates article' => ['/how-to-get-the-best-business-loan-interest-rates-in-india-in-2026/', '/loans/business-loan'],
+]);
+
+it('answers 410 for each retired article from the December 2026 coverage reports', function (string $reportedUrl) {
+    getExactPath($reportedUrl)->assertGone();
+})->with([
+    '/axis-bank-credit-card-rules-august-2026-charges-benefits-and-their-impact-on-your-credit-score/',
+    '/when-to-use-personal-loan-online-rather-than-home-loan/',
+    '/business-loan-vs-business-line-of-credit-which-is-preferable-for-your-business/',
+    '/selecting-the-right-low-interest-loan/',
+    '/strategic-wealth-creation-why-goal-based-investing-is-the-future-of-personal-finance/',
+]);
+
+it('leaves an admin\'s own row alone when the December 2026 migration runs, and when it is rolled back', function () {
+    $migration = require database_path('migrations/2026_12_11_071928_add_december_2026_coverage_report_redirects.php');
+    Redirect::query()->where('source_path', '/blogs')->sole()->update(['destination' => '/faqs']);
+
+    $migration->up();
+    $migration->down();
+
+    expect(Redirect::query()->where('source_path', '/blogs')->sole())->destination->toBe('/faqs')
+        ->and(Redirect::query()->where('source_path', '/emi-calculator')->exists())->toBeFalse()
+        ->and(Redirect::query()->where('source_path', '/selecting-the-right-low-interest-loan')->exists())->toBeFalse();
+});

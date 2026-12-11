@@ -94,6 +94,7 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Models/**,app/Modules/**/Models/*.php,app/Models/Setting.php,app/Support/Localization/**,app/Filament/** | .ai/rules/localization-filament.md |
 | database/seeders/**,app/Support/Localization/**,app/Models/Setting.php | .ai/rules/localization-models.md |
 | app/Support/Media/ResponsiveImage.php | .ai/rules/media.md |
+| app/Models/Redirect.php,app/Http/Middleware/HandleRedirects.php,database/migrations/** | .ai/rules/middleware-migrations.md |
 | public/.htaccess,app/Http/Middleware/HandleRedirects.php,app/Models/Redirect.php | .ai/rules/middleware-models.md |
 | app/Http/Middleware/SecurityHeaders.php | .ai/rules/middleware.md |
 | app/Models/**,app/Modules/**/Models/*.php,database/migrations/**,app/Filament/** | .ai/rules/migrations-filament.md |

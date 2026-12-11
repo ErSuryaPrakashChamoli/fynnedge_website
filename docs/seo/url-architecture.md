@@ -7,6 +7,9 @@ its "Not found (404)" report. The per-URL mappings are in
 [gsc-page-with-redirect-audit-2026-10.csv](gsc-page-with-redirect-audit-2026-10.csv)
 and [gsc-not-found-audit-2026-10.csv](gsc-not-found-audit-2026-10.csv); the
 404 work is written up in [not-found-404-report-2026-10.md](not-found-404-report-2026-10.md).
+The December 2026 audit of all four coverage reports is in
+[gsc-coverage-report-2026-12.md](gsc-coverage-report-2026-12.md) and
+[gsc-coverage-audit-2026-12.csv](gsc-coverage-audit-2026-12.csv).
 
 The canonical form of every URL is `https://fynnedge.com/<path>`:
 HTTPS, no `www`, no trailing slash (except `/`), no doubled slashes.
@@ -185,7 +188,8 @@ These cannot be done from the repository. Back up anything before changing it.
 2. `php artisan migrate --force` adds the two legacy redirect rows (2026-10-30),
    lets a row be Gone and carry notes, adds the October 2026 404 report's 17
    redirect and 9 Gone rows, and creates `not_found_urls`. It skips any source
-   that already has a row.
+   that already has a row. The December 2026 migration adds 17 redirect and
+   5 Gone rows from that month's coverage reports, with the same rule.
 3. `php artisan optimize:clear` (or your usual cache step) so the redirect map
    and views are fresh.
 4. Apply the production changes above (robots.txt, Cloudflare) if they are not already done.
@@ -229,6 +233,8 @@ other language. Also run a loan enquiry and an eligibility journey.
   again. Rows an admin edited are kept, except Gone rows, which cannot exist
   without the 410 support. `--step=4` also removes the two 2026-10-30 legacy
   rows. Or switch rows off in Admin → Redirects.
+- December 2026 rows: `php artisan migrate:rollback --step=1` removes them
+  (only rows still as shipped), before any of the October steps above.
 - robots.txt: restore the backed-up static file.
 - Cloudflare: disable the new rule and re-enable the old one.
 
