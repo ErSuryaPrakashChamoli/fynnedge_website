@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
  * Each call site is expected to fall back to its own hardcoded default copy
  * when no row exists for that placement, so an empty table never breaks a page.
  */
-#[Fillable(['placement', 'heading', 'subheading', 'description', 'image_path', 'image_alt', 'cta_label', 'cta_url', 'sort_order', 'status', 'published_at', 'expires_at', 'heading_hi', 'subheading_hi', 'description_hi', 'image_alt_hi', 'cta_label_hi'])]
+#[Fillable(['placement', 'heading', 'subheading', 'description', 'image_path', 'image_alt', 'cta_label', 'cta_url', 'sort_order', 'status', 'published_at', 'expires_at', 'heading_hi', 'subheading_hi', 'description_hi', 'image_alt_hi', 'cta_label_hi', 'bullet_points', 'bullet_points_hi', 'detail_points', 'detail_points_hi'])]
 class MarketingSection extends Model
 {
     /** @use HasFactory<MarketingSectionFactory> */
@@ -33,6 +33,10 @@ class MarketingSection extends Model
             'status' => PublishStatus::class,
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'bullet_points' => 'array',
+            'bullet_points_hi' => 'array',
+            'detail_points' => 'array',
+            'detail_points_hi' => 'array',
         ];
     }
 
@@ -57,6 +61,8 @@ class MarketingSection extends Model
             'description',
             'image_alt',
             'cta_label',
+            'bullet_points',
+            'detail_points',
         ];
     }
 }

@@ -20,6 +20,7 @@ use App\Support\Calculators\CalculatorCatalog;
 use App\Support\Enquiries\QuickEnquiryPageContent;
 use App\Support\Faqs\PageFaqs;
 use App\Support\Pages\DebtConsolidationPages;
+use App\Support\Pages\HomeDebtConsolidationContent;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -61,9 +62,11 @@ class HomeController extends Controller
      * The Debt Consolidation feature placed straight under the hero, or null
      * while the service is switched off or its hub page is unpublished. Each
      * button points only at a published page; the wording comes from the
-     * home_debt_consolidation marketing section when one is published.
+     * home_debt_consolidation marketing section when one is published, and so
+     * do its ✓ points and "Your assessment shows" points, falling back to the
+     * built-in ones.
      *
-     * @return array{marketing: ?MarketingSection, hubUrl: string, assessmentUrl: ?string, calculatorUrl: ?string, howItWorksUrl: ?string, applicantTypes: list<ApplicantType>}|null
+     * @return array{marketing: ?MarketingSection, hubUrl: string, assessmentUrl: ?string, calculatorUrl: ?string, howItWorksUrl: ?string, applicantTypes: list<ApplicantType>, bulletPoints: list<string>, detailPoints: list<array{title: string, detail: ?string}>}|null
      */
     private function debtConsolidationFeature(): ?array
     {
@@ -74,13 +77,17 @@ class HomeController extends Controller
         $published = DebtConsolidationPages::publishedKeys();
         $urlFor = fn (string $key): ?string => in_array($key, $published, true) ? route(DebtConsolidationPages::route($key)) : null;
 
+        $marketing = MarketingSection::forPlacement(HomeDebtConsolidationContent::PLACEMENT);
+
         return [
-            'marketing' => MarketingSection::forPlacement('home_debt_consolidation'),
+            'marketing' => $marketing,
             'hubUrl' => route(DebtConsolidationPages::route('hub')),
             'assessmentUrl' => $urlFor('assessment'),
             'calculatorUrl' => $urlFor('calculator'),
             'howItWorksUrl' => $urlFor('how_it_works'),
             'applicantTypes' => DebtConsolidationSettings::availableApplicantTypes(),
+            'bulletPoints' => HomeDebtConsolidationContent::bulletPoints($marketing),
+            'detailPoints' => HomeDebtConsolidationContent::detailPoints($marketing),
         ];
     }
 

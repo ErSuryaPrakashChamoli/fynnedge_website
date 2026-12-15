@@ -4,16 +4,22 @@ namespace App\Filament\Resources\MarketingSections\Schemas;
 
 use App\Enums\PublishStatus;
 use App\Filament\Schemas\HindiTranslationSection;
+use App\Support\Pages\HomeDebtConsolidationContent;
 use App\Support\SocialVideos\SocialVideos;
+use Closure;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class MarketingSectionForm
 {
+    private const HINDI_POINTS_HELPER_TEXT = 'Leave empty to show the English list (the built-in points are already in Hindi). Once filled, Hindi visitors see this whole list instead, so include every point.';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -64,6 +70,8 @@ class MarketingSectionForm
                         'home_debt_consolidation' => 'The paragraph under the heading. Never promise savings: the assessment decides whether consolidating saves money. Leave the button link blank to send visitors to the free assessment.',
                         default => null,
                     }),
+                self::bulletPointsRepeater(),
+                self::detailPointsRepeater(),
                 FileUpload::make('image_path')
                     ->label('Image')
                     ->image()
@@ -84,7 +92,7 @@ class MarketingSectionForm
                             : null)),
                 TextInput::make('cta_url')
                     ->label('Button link')
-                    ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail): void {
                         if ($value && ! preg_match('#^(https?://|/)#i', (string) $value)) {
                             $fail('The button link must start with http://, https:// or /.');
                         }
@@ -121,11 +129,119 @@ class MarketingSectionForm
                         ->label('Description (Hindi)')
                         ->rows(3)
                         ->columnSpanFull(),
+                    self::bulletPointsRepeater(hindi: true),
+                    self::detailPointsRepeater(hindi: true),
                     TextInput::make('image_alt_hi')
                         ->label('Image alt text (Hindi)'),
                     TextInput::make('cta_label_hi')
                         ->label('Button label (Hindi)'),
                 ])->columns(2),
             ]);
+    }
+
+    /**
+     * The ✓ bullet points of the homepage Debt Consolidation feature, after
+     * the audience line that Debt Consolidation Settings decides.
+     */
+    private static function bulletPointsRepeater(bool $hindi = false): Repeater
+    {
+        $maxLength = HomeDebtConsolidationContent::BULLET_POINT_MAX_LENGTH;
+
+        $repeater = Repeater::make($hindi ? 'bullet_points_hi' : 'bullet_points')
+            ->label($hindi ? 'Bullet points (Hindi)' : 'Bullet points (✓ list under the paragraph)')
+            ->simple(
+                TextInput::make('text')
+                    ->required()
+                    ->maxLength($hindi ? self::hindiMaxLength($maxLength) : $maxLength),
+            )
+            ->addActionLabel('Add bullet point')
+            ->maxItems(HomeDebtConsolidationContent::MAX_POINTS)
+            ->reorderableWithButtons()
+            ->visible(self::isHomeDebtConsolidation(...))
+            ->columnSpanFull();
+
+        if ($hindi) {
+            return $repeater->defaultItems(0)->helperText(self::HINDI_POINTS_HELPER_TEXT);
+        }
+
+        return self::startWithBuiltInPoints($repeater, HomeDebtConsolidationContent::defaultBulletPoints(), HomeDebtConsolidationContent::bulletPointsToStore(...))
+            ->helperText('The ✓ points under the paragraph. The first point, who the service is for, is added automatically from Debt Consolidation Settings, so it is not in this list. Add, change, remove or reorder the rest here. Remove every point to go back to the built-in ones.');
+    }
+
+    /**
+     * The numbered points in the "Your assessment shows" panel of the
+     * homepage Debt Consolidation feature.
+     */
+    private static function detailPointsRepeater(bool $hindi = false): Repeater
+    {
+        $titleMaxLength = HomeDebtConsolidationContent::DETAIL_POINT_TITLE_MAX_LENGTH;
+        $detailMaxLength = HomeDebtConsolidationContent::DETAIL_POINT_DETAIL_MAX_LENGTH;
+
+        $repeater = Repeater::make($hindi ? 'detail_points_hi' : 'detail_points')
+            ->label($hindi ? '"Your assessment shows" points (Hindi)' : '"Your assessment shows" points (numbered list on the right)')
+            ->components([
+                TextInput::make('title')
+                    ->label($hindi ? 'Title (Hindi)' : 'Title')
+                    ->required()
+                    ->maxLength($hindi ? self::hindiMaxLength($titleMaxLength) : $titleMaxLength)
+                    ->live(onBlur: true),
+                Textarea::make('detail')
+                    ->label($hindi ? 'Detail line (Hindi)' : 'Detail line')
+                    ->helperText($hindi ? null : 'Optional. The smaller line under the title.')
+                    ->rows(2)
+                    ->maxLength($hindi ? self::hindiMaxLength($detailMaxLength) : $detailMaxLength),
+            ])
+            ->itemLabel(fn (array $state): ?string => filled($state['title'] ?? null) ? (string) $state['title'] : null)
+            ->addActionLabel('Add point')
+            ->maxItems(HomeDebtConsolidationContent::MAX_POINTS)
+            ->reorderableWithButtons()
+            ->collapsible()
+            ->visible(self::isHomeDebtConsolidation(...))
+            ->columnSpanFull();
+
+        if ($hindi) {
+            return $repeater->defaultItems(0)->helperText(self::HINDI_POINTS_HELPER_TEXT);
+        }
+
+        return self::startWithBuiltInPoints($repeater, HomeDebtConsolidationContent::defaultDetailPoints(), HomeDebtConsolidationContent::detailPointsToStore(...))
+            ->helperText('The points in the "Your assessment shows" panel beside the text. They are numbered 1, 2, 3… in this order. Remove every point to go back to the built-in ones.');
+    }
+
+    /**
+     * Opens an English list with the built-in points while nothing is saved,
+     * so an editor adds to them instead of retyping them, and saves a list
+     * that is still exactly the built-in points as empty, so the page keeps
+     * following the built-in wording and its Hindi.
+     *
+     * @param  list<mixed>  $builtInPoints
+     * @param  Closure(?array<array-key, mixed>): ?array<int, mixed>  $pointsToStore
+     */
+    private static function startWithBuiltInPoints(Repeater $repeater, array $builtInPoints, Closure $pointsToStore): Repeater
+    {
+        return $repeater
+            ->default($builtInPoints)
+            ->afterStateHydrated(function (Repeater $component) use ($builtInPoints): void {
+                if (blank($component->getRawState())) {
+                    $component->rawState($builtInPoints);
+                }
+
+                // Replaces the repeater's own hook, so its items are made here.
+                $component->hydrateItems();
+            })
+            // Replaces the repeater's own mutation, so its items are listed here.
+            ->mutateDehydratedStateUsing(fn (Repeater $component, ?array $state): ?array => $pointsToStore($component->dehydrateItems($state)));
+    }
+
+    private static function isHomeDebtConsolidation(Get $get): bool
+    {
+        return $get('placement') === HomeDebtConsolidationContent::PLACEMENT;
+    }
+
+    /**
+     * Hindi runs longer than its English: 1.5 times the limit, rounded up to 5.
+     */
+    private static function hindiMaxLength(int $englishMaxLength): int
+    {
+        return (int) (ceil($englishMaxLength * 1.5 / 5) * 5);
     }
 }

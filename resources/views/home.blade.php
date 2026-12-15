@@ -133,7 +133,9 @@
         while the service is on and its hub page is published, and every button
         points at a published page. Wording comes from the
         home_debt_consolidation marketing section, falling back to the copy
-        here. It never promises a saving: the assessment decides that.
+        here; its ✓ points and "Your assessment shows" points fall back to
+        HomeDebtConsolidationContent. It never promises a saving: the
+        assessment decides that.
     --}}
     @if ($debtConsolidation)
         <section class="border-t border-line bg-bg" data-home-debt-consolidation>
@@ -161,9 +163,9 @@
                                 @elseif (count($debtConsolidation['applicantTypes']) === 1)
                                     <li class="flex gap-2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 h-4 w-4 shrink-0 text-pass" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 10.5 3 3 7-7" /></svg>{{ __('For business loans and credit lines') }}</li>
                                 @endif
-                                <li class="flex gap-2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 h-4 w-4 shrink-0 text-pass" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 10.5 3 3 7-7" /></svg>{{ __('Free to check, and no credit report is pulled') }}</li>
-                                <li class="flex gap-2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 h-4 w-4 shrink-0 text-pass" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 10.5 3 3 7-7" /></svg>{{ __('Compares the total cost, not just the EMI') }}</li>
-                                <li class="flex gap-2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 h-4 w-4 shrink-0 text-pass" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 10.5 3 3 7-7" /></svg>{{ __('Nothing goes to a lender without your consent') }}</li>
+                                @foreach ($debtConsolidation['bulletPoints'] as $bulletPoint)
+                                    <li class="flex gap-2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 h-4 w-4 shrink-0 text-pass" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 10.5 3 3 7-7" /></svg>{{ $bulletPoint }}</li>
+                                @endforeach
                             </ul>
                             <div class="mt-7 flex flex-wrap items-center gap-3">
                                 <x-ui.button tag="a" :href="$debtConsolidation['marketing']?->cta_url ?: ($debtConsolidation['assessmentUrl'] ?? $debtConsolidation['hubUrl'])" class="shadow-lg shadow-accent/25 hover:-translate-y-0.5 active:translate-y-0">
@@ -181,17 +183,14 @@
                         <div class="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6">
                             <p class="font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-ink-faint">{{ __('Your assessment shows') }}</p>
                             <ol class="mt-4 flex flex-col gap-4">
-                                @foreach ([
-                                    [__('What you pay in total today, and after consolidating'), __('Interest on every loan and card, with each rupee of principal counted once.')],
-                                    [__('Foreclosure charges, processing fees and GST'), __('The cost of switching is added before any saving is shown.')],
-                                    [__('When those costs are recovered'), __('The break-even month, so you know how long it takes to come out ahead.')],
-                                    [__('Whether the new EMI fits your income'), __('Checked against the share of income lenders usually allow.')],
-                                ] as [$title, $detail])
+                                @foreach ($debtConsolidation['detailPoints'] as $detailPoint)
                                     <li class="flex gap-3">
                                         <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/10 font-mono text-xs font-semibold text-accent" aria-hidden="true">{{ $loop->iteration }}</span>
-                                        <span>
-                                            <span class="block text-sm font-semibold text-ink">{{ $title }}</span>
-                                            <span class="mt-0.5 block text-sm text-ink-muted">{{ $detail }}</span>
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-semibold text-ink">{{ $detailPoint['title'] }}</span>
+                                            @if (filled($detailPoint['detail']))
+                                                <span class="mt-0.5 block text-sm text-ink-muted">{{ $detailPoint['detail'] }}</span>
+                                            @endif
                                         </span>
                                     </li>
                                 @endforeach

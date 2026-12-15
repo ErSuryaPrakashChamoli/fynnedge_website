@@ -170,6 +170,39 @@ it('takes the homepage wording from the Debt Consolidation marketing section', f
         ->not->toContain('Start your free assessment');
 });
 
+it('shows the points saved on the marketing section after the automatic audience line', function () {
+    switchDebtConsolidation();
+    publishDebtPages('hub');
+    MarketingSection::factory()->published()->create([
+        'placement' => 'home_debt_consolidation',
+        'bullet_points' => ['No paperwork to start', 'Answers in <b>minutes</b>'],
+        'detail_points' => [
+            ['title' => 'Your total interest', 'detail' => 'Across every loan you list.'],
+            ['title' => 'Your new EMI', 'detail' => null],
+        ],
+    ]);
+
+    $response = $this->get('/')->assertOk();
+    $feature = str($response->getContent())->after('data-home-debt-consolidation')->before('</section>')->toString();
+
+    $response->assertSeeInOrder([
+        'data-home-debt-consolidation',
+        'For personal and business debt',
+        'No paperwork to start',
+        'Answers in &lt;b&gt;minutes&lt;/b&gt;',
+        'Your assessment shows',
+        '1</span>',
+        'Your total interest',
+        'Across every loan you list.',
+        '2</span>',
+        'Your new EMI',
+    ], false);
+    expect($feature)
+        ->not->toContain('Free to check, and no credit report is pulled')
+        ->not->toContain('What you pay in total today, and after consolidating')
+        ->and(str($feature)->after('Your new EMI')->before('</li>')->toString())->not->toContain('text-ink-muted');
+});
+
 it('describes only the applicants the service currently accepts', function (array $settings, string $expected, array $absent) {
     switchDebtConsolidation($settings);
     publishDebtPages('hub');
@@ -197,5 +230,25 @@ it('shows the strip, menu and homepage feature in Hindi', function () {
         ->assertSee('कई EMI? देखें कि क्या एक लोन सच में कम महंगा पड़ेगा।')
         ->assertSee('मुफ़्त आकलन →')
         ->assertSee('कई EMI और कार्ड बिल चुका रहे हैं?')
+        ->assertSee('जांच मुफ़्त है, और आपकी क्रेडिट रिपोर्ट नहीं निकाली जाती')
+        ->assertSee('वह लागत कब वसूल होती है')
         ->assertDontSee('Paying several EMIs and card bills?');
+});
+
+it('shows the saved points in Hindi from their Hindi list, else from the built-in translations', function () {
+    switchDebtConsolidation();
+    publishDebtPages('hub');
+    MarketingSection::factory()->published()->create([
+        'placement' => 'home_debt_consolidation',
+        'bullet_points' => ['Free to check, and no credit report is pulled', 'Answers within one working day'],
+        'detail_points' => [['title' => 'Your total interest', 'detail' => 'Across every loan you list.']],
+        'detail_points_hi' => [['title' => 'आपका कुल ब्याज', 'detail' => 'आपके हर लोन पर।']],
+    ]);
+
+    $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')
+        ->get('/')
+        ->assertOk()
+        ->assertSeeInOrder(['जांच मुफ़्त है, और आपकी क्रेडिट रिपोर्ट नहीं निकाली जाती', 'Answers within one working day', 'आपका कुल ब्याज', 'आपके हर लोन पर।'])
+        ->assertDontSee('Free to check, and no credit report is pulled')
+        ->assertDontSee('Your total interest');
 });
