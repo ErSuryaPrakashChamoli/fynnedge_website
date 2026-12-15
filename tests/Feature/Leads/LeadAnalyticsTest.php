@@ -6,6 +6,7 @@ use App\Models\LoanProduct;
 use App\Models\User;
 use App\Modules\Analytics\Enums\AnalyticsEventKey;
 use App\Modules\Analytics\Models\AnalyticsEvent;
+use App\Modules\CreditScore\Models\CreditScoreCheck;
 use App\Modules\Journey\Models\JourneySession;
 use App\Modules\Leads\Enums\LeadSource;
 use App\Modules\Leads\Services\LeadAnalytics;
@@ -95,6 +96,16 @@ it('renders the analytics page and its filters for lead staff', function () {
         ->assertOk()
         ->assertSeeText('Page performance')
         ->assertSeeText('/quick-enquiry');
+});
+
+it('offers every campaign a lead was credited to in the campaign filter, once each, A to Z', function () {
+    JourneySession::factory()->create(['utm_campaign' => 'monsoon']);
+    ContactEnquiry::factory()->create(['utm_campaign' => 'diwali']);
+    ContactEnquiry::factory()->create(['utm_campaign' => 'monsoon']);
+    CreditScoreCheck::factory()->create(['utm_campaign' => 'free-score']);
+    ContactEnquiry::factory()->create();
+
+    expect(LeadAnalytics::campaignOptions())->toBe(['diwali', 'free-score', 'monsoon']);
 });
 
 it('counts real public page views without cookies or personal data', function () {

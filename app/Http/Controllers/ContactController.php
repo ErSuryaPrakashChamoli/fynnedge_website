@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ContactEnquiry;
 use App\Models\Setting;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\MobileOtp\Enums\MobileOtpPurpose;
 use App\Modules\MobileOtp\Models\MobileOtpChallenge;
 use App\Modules\MobileOtp\Services\MobileNumber;
@@ -65,7 +66,9 @@ class ContactController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($challenge, $data): void {
+        $campaignTags = CampaignAttribution::forLead($request);
+
+        DB::transaction(function () use ($challenge, $data, $campaignTags): void {
             // One verification, one enquiry: a replayed challenge id finds nothing left to spend.
             if ($challenge && ! $challenge->consumeFor($data['phone'], MobileOtpPurpose::ContactEnquiry)) {
                 throw ValidationException::withMessages([
@@ -84,6 +87,7 @@ class ContactController extends Controller
                 // loan-page leads in the admin list with a placement of its own, rather
                 // than as the one row type with an empty Enquiry Source column.
                 'enquiry_source' => 'Contact Page',
+                ...$campaignTags,
             ]);
         });
 

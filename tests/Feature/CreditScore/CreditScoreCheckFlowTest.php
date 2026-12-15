@@ -47,6 +47,28 @@ it('walks through mobile, OTP, details and result end to end', function () {
         ->consumed_at->not->toBeNull();
 });
 
+it('credits the check to the campaign the visit landed with', function () {
+    fakeAreachSms();
+    $this->get('/contact?utm_source=google&utm_medium=cpc&utm_campaign=free-score')->assertOk();
+    $component = Livewire::test('credit-score-check', ['bureau' => 'cibil'])
+        ->set('mobileNumber', '9876543210')
+        ->call('sendOtp');
+
+    $component->set('otpCode', lastTextedOtp())
+        ->call('verifyOtp')
+        ->set('fullName', 'Jane Doe')
+        ->set('dateOfBirth', '1990-01-01')
+        ->set('panNumber', 'ABCDE1234F')
+        ->set('consent', true)
+        ->call('submitDetails')
+        ->assertSet('step', 'result');
+
+    expect(CreditScoreCheck::query()->sole())
+        ->utm_source->toBe('google')
+        ->utm_medium->toBe('cpc')
+        ->utm_campaign->toBe('free-score');
+});
+
 it('shows the steps as an arrow chart that moves on with the visitor', function () {
     fakeAreachSms();
 

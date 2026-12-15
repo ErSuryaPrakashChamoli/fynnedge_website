@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ContactEnquiries\Schemas;
 
 use App\Enums\EnquiryStatus;
+use App\Filament\Schemas\CampaignTagsSection;
 use App\Support\Formatting\IndianNumberFormatter;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -69,6 +70,8 @@ class ContactEnquiryForm
                             ->placeholder('Not verified')
                             ->dateTime('j M Y, H:i'),
                     ]),
+
+                CampaignTagsSection::make(),
 
                 Section::make('Follow-up')
                     ->columns(2)

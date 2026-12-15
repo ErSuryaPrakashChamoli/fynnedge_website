@@ -109,6 +109,18 @@ it('records the lead against the chosen product and reports it as the quick enqu
         ->and((float) ContactEnquiry::query()->sole()->loan_amount)->toBe(4000000.0);
 });
 
+it('credits the lead to the campaign the visit landed with', function () {
+    $product = quickPageProduct(LoanCategory::PersonalLoan);
+    $this->get('/quick-enquiry?utm_source=facebook&utm_medium=paid-social&utm_campaign=holi')->assertOk();
+
+    $this->postJson('/quick-enquiry/apply', quickPageEnquiry($product))->assertCreated();
+
+    expect(ContactEnquiry::query()->sole())
+        ->utm_source->toBe('facebook')
+        ->utm_medium->toBe('paid-social')
+        ->utm_campaign->toBe('holi');
+});
+
 it('rejects a loan type that is missing or not currently published', function (Closure $slug) {
     $this->postJson('/quick-enquiry/apply', [...quickPageEnquiry(quickPageProduct(LoanCategory::PersonalLoan)), 'loan_product' => $slug()])
         ->assertStatus(422)

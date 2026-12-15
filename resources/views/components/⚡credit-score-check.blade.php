@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Cibil\Services\CibilSettings;
 use App\Modules\CreditBureau\Enums\CreditCheckStatus;
 use App\Modules\CreditBureau\Enums\CrifErrorCode;
@@ -558,7 +559,7 @@ new class extends Component
             return null;
         }
 
-        $check = $action->handle($details, $bureau, $this->verifiedMobileNumber, request()->ip(), $customer, $decision->reuseSince);
+        $check = $action->handle($details, $bureau, $this->verifiedMobileNumber, request()->ip(), $customer, $decision->reuseSince, CampaignAttribution::forLead());
 
         if ($decision->outcome === RegenerationDecision::SAVED_SCORE && $check->reusedFromId() !== null) {
             $this->savedScoreNote = __('This is your saved :bureau score from :date. A new credit report can be generated once every :months months, up to :max times a year — your next one is available on :next.', [

@@ -95,6 +95,26 @@ it('delivers the lead with auth, idempotency key and signature, and records the 
         ->and(FynnOnSync::status($enquiry))->toBe(FynnOnSyncStatus::Sent);
 });
 
+it('sends the campaign the lead is credited to', function (LeadSource $source, Closure $createLead) {
+    connectFynnOn();
+    Http::fake(['*' => Http::response(['success' => true])]);
+    Queue::fake();
+    $lead = $createLead(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'diwali', 'utm_term' => 'personal loan', 'utm_content' => 'banner-a']);
+
+    sendJob($source, $lead->id)->handle(app(FynnOnClient::class));
+
+    Http::assertSent(fn (Request $request): bool => array_intersect_key(json_decode($request->body(), true)['attribution'], array_flip(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'])) === [
+        'utm_source' => 'google',
+        'utm_medium' => 'cpc',
+        'utm_campaign' => 'diwali',
+        'utm_term' => 'personal loan',
+        'utm_content' => 'banner-a',
+    ]);
+})->with([
+    'enquiry' => [LeadSource::Enquiry, fn (array $tags): ContactEnquiry => ContactEnquiry::factory()->create($tags)],
+    'credit score check' => [LeadSource::CreditScoreCheck, fn (array $tags): CreditScoreCheck => CreditScoreCheck::factory()->create($tags)],
+]);
+
 it('never sends PAN, date of birth, score or report data', function () {
     connectFynnOn();
     Http::fake(['*' => Http::response(['success' => true])]);

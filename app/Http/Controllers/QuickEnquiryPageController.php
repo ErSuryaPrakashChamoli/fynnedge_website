@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\EnquiryType;
 use App\Models\LoanProduct;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Enquiries\Actions\RecordEnquiry;
 use App\Modules\Enquiries\Concerns\AnswersEnquirySubmissions;
 use App\Modules\Enquiries\Concerns\ValidatesLoanEnquiries;
@@ -74,6 +75,7 @@ class QuickEnquiryPageController extends Controller
             email: $validated['email'] ?? null,
             loanAmount: (float) $validated['loan_amount'],
             landingPage: $this->resolveLandingPage($request),
+            campaignTags: CampaignAttribution::forLead($request),
         ));
 
         return $this->respondTo($request, $outcome);

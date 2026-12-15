@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\CreditScoreChecks\Pages\ListCreditScoreChecks;
+use App\Filament\Resources\CreditScoreChecks\Pages\ViewCreditScoreCheck;
 use App\Models\User;
 use App\Modules\CreditScore\Enums\BureauName;
 use App\Modules\CreditScore\Models\CreditScoreCheck;
@@ -63,4 +64,13 @@ it('downloads only the selected checks', function () {
         "Name,\"Mobile number\",Bureau,Score,Location,PAN,\"Date of application (IST)\"\n"
         ."\"Shivam Test\",7982177401,Experian,698,,DZXPG2242B,\"2026-10-21 10:05\"\n",
     );
+});
+
+it('shows the campaign a check is credited to on its detail page', function () {
+    $check = CreditScoreCheck::factory()->create(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'free-score']);
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+    Livewire::test(ViewCreditScoreCheck::class, ['record' => $check->getRouteKey()])
+        ->assertOk()
+        ->assertSeeInOrder(['Campaign (UTM)', 'google', 'cpc', 'free-score']);
 });

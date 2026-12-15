@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CaptureCampaignAttribution;
 use App\Http\Middleware\EnsureCustomerPortalAccess;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\HandleRedirects;
@@ -55,6 +56,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(AuthenticatesRequests::class, ForceJsonResponse::class);
 
         $middleware->appendToGroup('web', SecurityHeaders::class);
+        // Keeps a tagged landing page's utm_* tags in the visitor's session, so every
+        // lead form later in the visit stores the campaign that brought them.
+        $middleware->appendToGroup('web', CaptureCampaignAttribution::class);
         // Counts public page views for Lead Analytics (no cookie, IP or user agent kept).
         $middleware->appendToGroup('web', RecordPageView::class);
         // The public JSON API gets the same nosniff/framing/CSP headers as every page.

@@ -66,6 +66,21 @@ it('stores a valid enquiry and redirects back with a status message', function (
     expect(ContactEnquiry::query()->where('email', 'jordan@example.com')->exists())->toBeTrue();
 });
 
+it('credits a contact form enquiry to the campaign the visit landed with', function () {
+    $this->get('/contact?utm_source=newsletter&utm_medium=email&utm_campaign=december')->assertOk();
+
+    $this->from('/contact')->post('/contact', [
+        'name' => 'Jordan',
+        'email' => 'jordan@example.com',
+        'message' => 'I would like to know more about home loans.',
+    ])->assertRedirect('/contact');
+
+    expect(ContactEnquiry::query()->sole())
+        ->utm_source->toBe('newsletter')
+        ->utm_medium->toBe('email')
+        ->utm_campaign->toBe('december');
+});
+
 it('rejects an enquiry missing required fields', function () {
     $response = $this->from('/contact')->post('/contact', [
         'name' => '',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\EnquiryType;
 use App\Models\ContactEnquiry;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Enquiries\Actions\RecordEnquiry;
 use App\Modules\Enquiries\Concerns\AnswersEnquirySubmissions;
 use App\Modules\Enquiries\DataTransferObjects\EnquiryDraft;
@@ -129,6 +130,7 @@ class QuickEnquiryController extends Controller
                 enquirySource: self::PLACEMENTS[$validated['source'] ?? 'website'] ?? self::PLACEMENTS['website'],
                 landingPage: $this->resolveLandingPage($request),
                 phoneVerified: true,
+                campaignTags: CampaignAttribution::forLead($request),
             ));
         });
 

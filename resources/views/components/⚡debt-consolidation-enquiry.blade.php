@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Customers\Actions\LogInCustomer;
 use App\Modules\DebtConsolidation\Actions\SubmitDebtEnquiry;
 use App\Modules\DebtConsolidation\Enums\ApplicantType;
@@ -13,6 +14,7 @@ use App\Modules\MobileOtp\Exceptions\MobileOtpThrottled;
 use App\Modules\MobileOtp\Models\MobileOtpChallenge;
 use App\Modules\MobileOtp\Services\MobileNumber;
 use App\Support\Pages\DebtConsolidationPages;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -85,10 +87,8 @@ new class extends Component
         $this->heading = $heading;
         $this->subheading = $subheading;
         $this->sourceUrl = url()->current();
-        $this->attribution = collect(['utm_source', 'utm_medium', 'utm_campaign'])
-            ->mapWithKeys(fn (string $key): array => [$key => mb_substr((string) request()->query($key, ''), 0, 100)])
-            ->filter()
-            ->all();
+        // The tags the visit landed with, even when it landed on another page first.
+        $this->attribution = array_filter(Arr::only(CampaignAttribution::forLead(), ['utm_source', 'utm_medium', 'utm_campaign']));
 
         $types = $this->applicantTypes();
         $preferred = $source === 'business' ? ApplicantType::Business->value : ApplicantType::Individual->value;

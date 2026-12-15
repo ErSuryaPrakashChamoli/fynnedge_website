@@ -56,6 +56,17 @@ it('opens a case, records the enquiry and the contact consent, and signs the cus
     $component->assertSee($application->reference);
 });
 
+it('credits the case and its enquiry to the campaign the visit landed with', function () {
+    $this->get('/contact?utm_source=google&utm_medium=cpc&utm_campaign=debt-relief')->assertOk();
+    $component = fillDebtEnquiry()->call('sendOtp');
+
+    $component->set('otpCode', lastTextedOtp())->call('verifyOtp')->assertSet('step', 'done');
+
+    $application = DebtApplication::query()->sole();
+    expect($application->only(['utm_source', 'utm_medium', 'utm_campaign']))->toBe(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'debt-relief'])
+        ->and($application->contactEnquiry->only(['utm_source', 'utm_medium', 'utm_campaign']))->toBe(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'debt-relief']);
+});
+
 it('continues the open case instead of opening a second one for the same number', function () {
     fillDebtEnquiry()->call('sendOtp')->set('otpCode', lastTextedOtp())->call('verifyOtp');
     $this->travel(2)->minutes();

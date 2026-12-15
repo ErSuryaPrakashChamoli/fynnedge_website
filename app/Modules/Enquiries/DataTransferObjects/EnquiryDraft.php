@@ -24,6 +24,13 @@ class EnquiryDraft
         public readonly bool $phoneVerified = false,
         /** The channel, not the placement: "website" for every public form. */
         public readonly string $source = 'website',
+        /**
+         * The campaign (UTM) tags the visit arrived with, from
+         * CampaignAttribution::forLead() — keyed by tag, null when absent.
+         *
+         * @var array<string, ?string>
+         */
+        public readonly array $campaignTags = [],
     ) {}
 
     /**

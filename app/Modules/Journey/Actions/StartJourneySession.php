@@ -5,6 +5,7 @@ namespace App\Modules\Journey\Actions;
 use App\Models\LoanProduct;
 use App\Modules\Analytics\Enums\AnalyticsEventKey;
 use App\Modules\Analytics\Services\AnalyticsEventDispatcher;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Journey\Enums\JourneyDefinitionStatus;
 use App\Modules\Journey\Models\JourneyDefinition;
 use App\Modules\Journey\Models\JourneySession;
@@ -36,11 +37,8 @@ class StartJourneySession
             'loan_product_id' => $loanProduct->id,
             'journey_definition_id' => $definition->id,
             'current_step_id' => $firstStep?->id,
-            'utm_source' => $request->query('utm_source'),
-            'utm_medium' => $request->query('utm_medium'),
-            'utm_campaign' => $request->query('utm_campaign'),
-            'utm_term' => $request->query('utm_term'),
-            'utm_content' => $request->query('utm_content'),
+            // The tags the visit landed with, even when "Apply" was clicked on a later, untagged page.
+            ...CampaignAttribution::forLead($request),
             'referrer' => $request->headers->get('referer'),
             'landing_page' => $request->fullUrl(),
         ]);

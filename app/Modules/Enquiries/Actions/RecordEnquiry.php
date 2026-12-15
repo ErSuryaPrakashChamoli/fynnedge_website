@@ -5,10 +5,12 @@ namespace App\Modules\Enquiries\Actions;
 use App\Enums\EnquiryStatus;
 use App\Enums\EnquiryType;
 use App\Models\ContactEnquiry;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Enquiries\DataTransferObjects\EnquiryDraft;
 use App\Modules\Enquiries\Enums\EnquiryOutcome;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -78,6 +80,7 @@ class RecordEnquiry
                 'source_url' => $draft->landingPage,
                 'status' => EnquiryStatus::New,
                 'phone_verified_at' => $draft->phoneVerified ? now() : null,
+                ...$this->campaignTags($draft),
             ]);
 
             return EnquiryOutcome::Created;
@@ -93,6 +96,10 @@ class RecordEnquiry
          * Details are filled in but never overwritten: a second submission that
          * finally gives us a name is worth keeping, one that arrives with a
          * blank name must not erase the name we already had.
+         *
+         * Campaign tags follow the same rule as one set: a lead that arrived
+         * untagged takes the campaign that brought the number back, but the
+         * campaign a lead is already credited to is never rewritten.
          */
         $existing->forceFill([
             'enquiry_count' => $existing->enquiry_count + 1,
@@ -101,6 +108,7 @@ class RecordEnquiry
             'loan_amount' => $existing->loan_amount ?? $draft->loanAmount,
             'source_url' => $draft->landingPage ?: $existing->source_url,
             'phone_verified_at' => $draft->phoneVerified ? now() : $existing->phone_verified_at,
+            ...(CampaignAttribution::hasAny($existing->only(CampaignAttribution::TAGS)) ? [] : $this->campaignTags($draft)),
         ]);
 
         if ($existing->isOpen()) {
@@ -115,6 +123,14 @@ class RecordEnquiry
         ])->save();
 
         return EnquiryOutcome::Reopened;
+    }
+
+    /**
+     * @return array<string, ?string>
+     */
+    private function campaignTags(EnquiryDraft $draft): array
+    {
+        return Arr::only($draft->campaignTags, CampaignAttribution::TAGS);
     }
 
     /**

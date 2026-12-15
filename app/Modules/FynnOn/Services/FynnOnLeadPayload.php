@@ -3,6 +3,7 @@
 namespace App\Modules\FynnOn\Services;
 
 use App\Models\ContactEnquiry;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Applications\Models\Application;
 use App\Modules\CreditScore\Models\CreditScoreCheck;
 use App\Modules\Journey\Models\JourneySession;
@@ -76,7 +77,7 @@ final class FynnOnLeadPayload
                 'channel' => $enquiry->source,
                 'message' => $enquiry->message,
             ],
-            'attribution' => self::attribution($enquiry->source_url),
+            'attribution' => self::attribution($enquiry->source_url, utm: $enquiry->only(CampaignAttribution::TAGS)),
             'status' => self::value($enquiry->status),
             'repeat_submissions' => (int) $enquiry->enquiry_count,
         ];
@@ -92,7 +93,7 @@ final class FynnOnLeadPayload
             'loan' => ['product' => null, 'product_slug' => null, 'amount' => null],
             'form' => ['type' => 'credit_score_check', 'placement' => $check->bureau?->getLabel().' credit score check', 'channel' => 'website', 'message' => null],
             // credit_score_checks records no page, so none is claimed.
-            'attribution' => self::attribution(null),
+            'attribution' => self::attribution(null, utm: $check->only(CampaignAttribution::TAGS)),
             'status' => self::value($check->status),
             'bureau' => self::value($check->bureau),
         ];

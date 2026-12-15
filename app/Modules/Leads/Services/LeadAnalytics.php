@@ -14,6 +14,7 @@ use App\Modules\MobileOtp\Models\MobileOtpChallenge;
 use App\Support\UrlPath;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -26,8 +27,9 @@ use Illuminate\Support\Facades\DB;
  *    recorded for that page in the period; otherwise it is null ("—").
  *  - A lead with no recorded page is grouped under "Not recorded", never
  *    guessed. Credit score checks and OTP verifications record no page.
- *  - Campaign (UTM) figures exist only for sources that store UTM tags
- *    (online/loan applications and page views); enquiries do not.
+ *  - Campaign (UTM) figures come from the tags each lead stored: the ones
+ *    its visit landed with (CampaignAttribution) for enquiries, credit score
+ *    checks and applications. OTP verifications store none.
  *  - OTP verifications are reported as their own funnel, not added to the
  *    lead total (they mostly precede an enquiry and would double count).
  */
@@ -373,11 +375,18 @@ final class LeadAnalytics
     }
 
     /**
+     * Every campaign name a lead table has stored (debt consolidation cases
+     * reach these through their enquiry row), A–Z, at most 200.
+     *
      * @return array<int, string>
      */
     public static function campaignOptions(): array
     {
-        return DB::table('journey_sessions')->whereNotNull('utm_campaign')->distinct()->orderBy('utm_campaign')->limit(200)->pluck('utm_campaign')->all();
+        $campaigns = collect(['journey_sessions', 'contact_enquiries', 'credit_score_checks'])
+            ->map(fn (string $table): QueryBuilder => DB::table($table)->whereNotNull('utm_campaign')->select('utm_campaign'))
+            ->reduce(fn (?QueryBuilder $union, QueryBuilder $query): QueryBuilder => $union?->union($query) ?? $query);
+
+        return DB::query()->fromSub($campaigns, 'campaigns')->orderBy('utm_campaign')->limit(200)->pluck('utm_campaign')->all();
     }
 
     private static function json(string $column, string $key): string

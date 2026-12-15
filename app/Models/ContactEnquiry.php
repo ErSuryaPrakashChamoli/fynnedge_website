@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'name', 'email', 'phone', 'message', 'source_url', 'handled_at',
     'enquiry_type', 'source', 'enquiry_source', 'status', 'enquiry_count',
     'phone_verified_at', 'loan_product_id', 'loan_amount',
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
 ])]
 class ContactEnquiry extends Model
 {

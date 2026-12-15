@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EmploymentType;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Customers\Actions\LogInCustomer;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\DebtConsolidation\Actions\OpenDebtApplication;
@@ -27,6 +28,7 @@ use App\Modules\MobileOtp\Enums\MobileOtpVerificationResult;
 use App\Modules\MobileOtp\Exceptions\MobileOtpThrottled;
 use App\Modules\MobileOtp\Models\MobileOtpChallenge;
 use App\Modules\MobileOtp\Services\MobileNumber;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -104,10 +106,8 @@ new class extends Component
     public function mount(): void
     {
         $this->sourceUrl = url()->current();
-        $this->attribution = collect(['utm_source', 'utm_medium', 'utm_campaign'])
-            ->mapWithKeys(fn (string $key): array => [$key => mb_substr((string) request()->query($key, ''), 0, 100)])
-            ->filter()
-            ->all();
+        // The tags the visit landed with, even when it landed on another page first.
+        $this->attribution = array_filter(Arr::only(CampaignAttribution::forLead(), ['utm_source', 'utm_medium', 'utm_campaign']));
         $this->applicantType = (DebtConsolidationSettings::availableApplicantTypes()[0] ?? ApplicantType::Individual)->value;
         $this->finances = $this->blankFinances();
         $this->profile = $this->blankProfile();

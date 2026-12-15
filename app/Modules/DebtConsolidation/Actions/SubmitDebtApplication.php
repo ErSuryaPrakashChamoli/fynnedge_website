@@ -92,6 +92,7 @@ class SubmitDebtApplication
                 loanAmount: $snapshot->total_outstanding === null ? null : (float) $snapshot->total_outstanding,
                 landingPage: $application->source_url,
                 phoneVerified: true,
+                campaignTags: $application->only(['utm_source', 'utm_medium', 'utm_campaign']),
             ));
 
             $application->forceFill([

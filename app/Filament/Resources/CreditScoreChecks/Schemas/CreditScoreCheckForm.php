@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CreditScoreChecks\Schemas;
 
+use App\Filament\Schemas\CampaignTagsSection;
 use App\Modules\CreditBureau\Enums\CreditCheckStatus;
 use App\Modules\CreditScore\Enums\BureauName;
 use App\Modules\CreditScore\Models\CreditScoreCheck;
@@ -71,6 +72,8 @@ class CreditScoreCheckForm
                         DateTimePicker::make('mobile_verified_at')->label('Mobile verified at')->disabled(),
                         DateTimePicker::make('consent_given_at')->label('Consent given at')->disabled(),
                     ]),
+
+                CampaignTagsSection::make(),
             ]);
     }
 }

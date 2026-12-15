@@ -41,6 +41,16 @@ it('lists every lead source in one read-only view with its page, campaign and ve
         ->and($rows["otp_verification-{$otp->id}"]->detailLabel())->toBe(MobileOtpPurpose::LoanEnquiry->getLabel());
 });
 
+it('shows the campaign an enquiry or a credit score check is credited to', function () {
+    $enquiry = ContactEnquiry::factory()->create(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'diwali']);
+    $check = CreditScoreCheck::factory()->create(['utm_source' => 'facebook', 'utm_medium' => 'paid-social', 'utm_campaign' => 'free-score']);
+
+    $rows = LeadInbox::unrestricted()->get()->keyBy(fn (LeadInboxEntry $row): string => $row->getKey());
+
+    expect($rows["enquiry-{$enquiry->id}"]->only(['utm_source', 'utm_medium', 'utm_campaign']))->toBe(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'diwali'])
+        ->and($rows["credit_score_check-{$check->id}"]->only(['utm_source', 'utm_medium', 'utm_campaign']))->toBe(['utm_source' => 'facebook', 'utm_medium' => 'paid-social', 'utm_campaign' => 'free-score']);
+});
+
 it('leaves out portal sign-ins and applications nobody gave a number for', function () {
     MobileOtpChallenge::factory()->verified()->forPurpose(MobileOtpPurpose::CustomerLogin)->create();
     JourneySession::factory()->create(['phone_number' => null]);

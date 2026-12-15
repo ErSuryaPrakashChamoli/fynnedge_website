@@ -54,6 +54,16 @@ it('creates a quick enquiry lead from a valid new number', function () {
         ->and($enquiry->name)->toBeNull();
 });
 
+it('credits a quick enquiry to the campaign the visit landed with', function () {
+    $this->get('/contact?utm_source=google&utm_campaign=diwali')->assertOk();
+
+    $this->postJson('/quick-enquiry', ['phone' => '9876543210', ...verifiedOtpFor()])->assertCreated();
+
+    expect(ContactEnquiry::query()->sole())
+        ->utm_source->toBe('google')
+        ->utm_campaign->toBe('diwali');
+});
+
 it('normalises a number typed with a country code and separators', function () {
     $this->postJson('/quick-enquiry', ['phone' => '+91 98765-43210', ...verifiedOtpFor()])->assertCreated();
 

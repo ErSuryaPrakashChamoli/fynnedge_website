@@ -2,6 +2,7 @@
 
 namespace App\Modules\CreditScore\Actions;
 
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\Cibil\Services\CibilSettings;
 use App\Modules\CreditBureau\Enums\CreditCheckStatus;
 use App\Modules\CreditBureau\Services\CrifSettings;
@@ -18,6 +19,7 @@ use App\Modules\Experian\Services\ExperianSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -27,6 +29,9 @@ class SubmitCreditScoreCheck
     private const UNCERTAIN_HOLD_MINUTES = 60;
 
     private ?CarbonInterface $reuseSince = null;
+
+    /** @var array<string, ?string> */
+    private array $campaignTags = [];
 
     public function __construct(
         private readonly CreditScoreProvider $provider,
@@ -56,12 +61,17 @@ class SubmitCreditScoreCheck
      * regeneration limit (CreditReportRegenerationLimit) shows a saved score
      * older than the bureau's own reuse period.
      *
+     * $campaignTags are the utm_* tags the visitor's visit arrived with
+     * (CampaignAttribution::forLead()), stored on the check for lead reporting.
+     *
      * @param  array{full_name: string, first_name: ?string, middle_name: ?string, last_name: ?string, date_of_birth: string, pan_number: string, gender?: ?string}  $data
+     * @param  array<string, ?string>  $campaignTags
      */
-    public function handle(array $data, BureauName $bureau, string $mobileNumber, ?string $ipAddress = null, ?Customer $customer = null, ?CarbonInterface $reuseSince = null): CreditScoreCheck
+    public function handle(array $data, BureauName $bureau, string $mobileNumber, ?string $ipAddress = null, ?Customer $customer = null, ?CarbonInterface $reuseSince = null, array $campaignTags = []): CreditScoreCheck
     {
         $data = [...$data, 'customer_id' => $customer?->id];
         $this->reuseSince = $reuseSince;
+        $this->campaignTags = Arr::only($campaignTags, CampaignAttribution::TAGS);
         $cibil = $bureau === BureauName::Cibil ? CibilSettings::liveProvider() : null;
 
         return match (true) {
@@ -277,6 +287,7 @@ class SubmitCreditScoreCheck
             'consent_given_at' => now(),
             'ip_address' => $ipAddress,
             'requested_at' => now(),
+            ...$this->campaignTags,
             ...$outcome,
         ]);
     }

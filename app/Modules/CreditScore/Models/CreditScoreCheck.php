@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'customer_id', 'bureau', 'mobile_number', 'mobile_verified_at', 'full_name', 'first_name', 'middle_name', 'last_name', 'date_of_birth', 'gender',
     'pan_number', 'provider', 'status', 'score', 'raw_response', 'report_insights',
     'consent_given_at', 'ip_address', 'requested_at', 'completed_at',
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
 ])]
 class CreditScoreCheck extends Model
 {

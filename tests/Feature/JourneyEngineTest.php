@@ -68,6 +68,18 @@ it('starts a journey session and redirects to the first step', function () {
     expect($session->status)->toBe(JourneySessionStatus::InProgress);
 });
 
+it('credits an application started from an untagged page to the campaign the visit landed with', function () {
+    $product = buildTestJourney();
+    $this->get('/contact?utm_source=google&utm_medium=cpc&utm_campaign=diwali')->assertOk();
+
+    $this->get("/loans/{$product->slug}/apply")->assertRedirect();
+
+    expect(JourneySession::query()->sole())
+        ->utm_source->toBe('google')
+        ->utm_medium->toBe('cpc')
+        ->utm_campaign->toBe('diwali');
+});
+
 it('shows a friendly message when a product has no active journey', function () {
     $product = LoanProduct::factory()->published()->create();
 

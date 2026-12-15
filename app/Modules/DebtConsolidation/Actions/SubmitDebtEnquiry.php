@@ -4,6 +4,7 @@ namespace App\Modules\DebtConsolidation\Actions;
 
 use App\Enums\EnquiryType;
 use App\Models\ContactEnquiry;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use App\Modules\DebtConsolidation\Enums\ActorType;
 use App\Modules\DebtConsolidation\Enums\ApplicantType;
 use App\Modules\DebtConsolidation\Enums\ConsentPurpose;
@@ -13,6 +14,7 @@ use App\Modules\DebtConsolidation\Notifications\DebtCaseNotifier;
 use App\Modules\DebtConsolidation\Services\DebtConsolidationSettings;
 use App\Modules\Enquiries\Actions\RecordEnquiry;
 use App\Modules\Enquiries\DataTransferObjects\EnquiryDraft;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -48,6 +50,7 @@ class SubmitDebtEnquiry
             loanAmount: $details['declared_total_outstanding'] ?? null,
             landingPage: $details['source_url'] ?? null,
             phoneVerified: true,
+            campaignTags: Arr::only($details, CampaignAttribution::TAGS),
         ));
 
         DB::transaction(function () use ($application, $details, $verifiedMobile, $ipAddress, $userAgent): void {

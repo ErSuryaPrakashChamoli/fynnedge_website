@@ -7,6 +7,7 @@ use App\Filament\Resources\ContactEnquiries\Pages\ListContactEnquiries;
 use App\Models\ContactEnquiry;
 use App\Models\LoanProduct;
 use App\Models\User;
+use App\Modules\Analytics\Services\CampaignAttribution;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 
@@ -193,6 +194,34 @@ it('fills in details it did not have before without overwriting the ones it did'
         ->email->toBe('new@example.com');
 });
 
+it('credits an untagged open enquiry to the campaign that brings the number back', function () {
+    $product = enquiryProduct(LoanCategory::PersonalLoan);
+    $existing = ContactEnquiry::factory()->forLoanProduct($product)->create(['phone' => '9876543210']);
+    $this->get('/contact?utm_source=google&utm_campaign=diwali')->assertOk();
+
+    $this->postJson("/loans/{$product->slug}/enquiry", validEnquiry())->assertOk();
+
+    expect($existing->fresh())
+        ->utm_source->toBe('google')
+        ->utm_campaign->toBe('diwali');
+});
+
+it('keeps the campaign an open enquiry is credited to when the number comes back from another campaign', function () {
+    $product = enquiryProduct(LoanCategory::PersonalLoan);
+    $existing = ContactEnquiry::factory()->forLoanProduct($product)->create(['phone' => '9876543210', 'utm_source' => 'google', 'utm_campaign' => 'diwali']);
+    $this->get('/contact?utm_source=facebook&utm_medium=social&utm_campaign=holi')->assertOk();
+
+    $this->postJson("/loans/{$product->slug}/enquiry", validEnquiry())->assertOk();
+
+    expect($existing->fresh()->only(CampaignAttribution::TAGS))->toBe([
+        'utm_source' => 'google',
+        'utm_medium' => null,
+        'utm_campaign' => 'diwali',
+        'utm_term' => null,
+        'utm_content' => null,
+    ]);
+});
+
 it('caps repeat submissions per number per product without blocking a different product', function () {
     $personalLoan = enquiryProduct(LoanCategory::PersonalLoan);
     $homeLoan = enquiryProduct(LoanCategory::HomeLoan);
@@ -307,6 +336,16 @@ it('shows the full source breakdown on the enquiry detail page', function () {
         ->assertSee('Personal Loan Page')
         ->assertSee('/loans/'.$product->slug)
         ->assertSee('9876543210');
+});
+
+it('shows the campaign an enquiry is credited to on its detail page', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $enquiry = ContactEnquiry::factory()->create(['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'diwali-offer']);
+
+    $this->actingAs($admin)
+        ->get("/admin/contact-enquiries/{$enquiry->public_id}/edit")
+        ->assertOk()
+        ->assertSeeInOrder(['Campaign (UTM)', 'google', 'cpc', 'diwali-offer']);
 });
 
 it('stamps handled_at when an enquiry is converted or rejected', function (EnquiryStatus $status) {

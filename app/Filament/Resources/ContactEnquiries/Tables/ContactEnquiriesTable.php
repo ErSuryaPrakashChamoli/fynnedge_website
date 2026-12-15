@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ContactEnquiries\Tables;
 
 use App\Enums\EnquiryStatus;
 use App\Enums\EnquiryType;
+use App\Models\ContactEnquiry;
 use App\Models\LoanProduct;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -70,6 +71,12 @@ class ContactEnquiriesTable
                 TextColumn::make('enquiry_count')
                     ->label('Enquiries')
                     ->alignCenter()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('utm_campaign')
+                    ->label('Campaign')
+                    ->placeholder('—')
+                    ->description(fn (ContactEnquiry $record): ?string => collect([$record->utm_source, $record->utm_medium])->filter()->implode(' / ') ?: null)
+                    ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('handled_at')
                     ->label('Handled')

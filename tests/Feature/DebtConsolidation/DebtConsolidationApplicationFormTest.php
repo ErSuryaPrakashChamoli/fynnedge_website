@@ -73,6 +73,30 @@ it('takes an individual from the first question to a submitted, assessed case', 
         ->and(ContactEnquiry::query()->sole())->enquiry_type->toBe(EnquiryType::DebtConsolidation);
 });
 
+it('credits a submitted case and its enquiry to the campaign the visit landed with', function () {
+    $this->get('/contact?utm_source=google&utm_medium=cpc&utm_campaign=debt-relief')->assertOk();
+    $component = verifiedApplicationForm()
+        ->set('liabilities.0.lender_name', 'Bank A')
+        ->set('liabilities.0.outstanding', '500000')
+        ->set('liabilities.0.rate', '18')
+        ->set('liabilities.0.months', '36')
+        ->call('saveLiabilities')
+        ->set('finances.net_monthly_income', '100000')
+        ->call('saveFinances')
+        ->set('profile.employment_type', 'salaried')
+        ->set('profile.date_of_birth', now()->subYears(35)->toDateString())
+        ->call('saveProfile')
+        ->call('saveCollateral')
+        ->set('consentAssessment', true)
+        ->set('consentContact', true);
+
+    $component->call('submit')->assertHasNoErrors()->assertSet('step', 'done');
+
+    $tags = ['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'debt-relief'];
+    expect(DebtApplication::query()->sole()->only(array_keys($tags)))->toBe($tags)
+        ->and(ContactEnquiry::query()->sole()->only(array_keys($tags)))->toBe($tags);
+});
+
 it('requires business cash flow and details from a business', function () {
     verifiedApplicationForm('business')
         ->set('liabilities.0.outstanding', '1500000')
