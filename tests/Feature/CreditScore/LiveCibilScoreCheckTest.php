@@ -66,9 +66,9 @@ it('shows the visitor their real Experian score on the CIBIL page, labelled as E
     checkCibilOnPage()
         ->assertSet('resultKind', 'live')
         ->assertSet('resultScore', 792)
-        ->assertSee('Live score from Experian')
-        ->assertSee('Your Experian score')
-        ->assertSee('This is your score from Experian, an RBI-licensed credit bureau — not a CIBIL score.')
+        ->assertSee('Live score from Exp')
+        ->assertSee('Your Exp score')
+        ->assertSee('This is your score from Exp, an RBI-licensed credit bureau — not a CIBIL score.')
         ->assertDontSee('Your CIBIL score')
         ->assertDontSee('Demo score');
 
@@ -93,7 +93,7 @@ it('says up front which bureau will answer, and that it is not CIBIL', function 
     Livewire::test('credit-score-check', ['bureau' => 'cibil'])
         ->assertSee('Check your free credit score in under 2 minutes')
         ->assertSee('Get Free Credit Score')
-        ->assertSee("You'll see your real Experian score here, free — not a CIBIL score")
+        ->assertSee("You'll see your real Exp score here, free — not a CIBIL score")
         ->assertDontSee('Your real CIBIL score')
         ->assertDontSee('Get Free CIBIL Score');
 });
@@ -130,7 +130,7 @@ it('never falls back to a demo score when Experian fails, and tells admins why',
     checkCibilOnPage()
         ->assertSet('resultKind', 'failed')
         ->assertSet('resultScore', null)
-        ->assertSee('We could not fetch your Experian score right now')
+        ->assertSee('We could not fetch your Exp score right now')
         ->assertDontSee('Demo score')
         ->assertDontSee('API/Scope');
 
@@ -149,7 +149,7 @@ it('shows the same person their stored score without paying again, still labelle
     checkCibilOnPage();
     $this->travel(2)->minutes();
 
-    checkCibilOnPage()->assertSet('resultKind', 'live')->assertSet('resultScore', 792)->assertSee('Your Experian score');
+    checkCibilOnPage()->assertSet('resultKind', 'live')->assertSet('resultScore', 792)->assertSee('Your Exp score');
 
     expect(experianCallsFromCibil())->toBe(1)
         ->and(CreditScoreCheck::query()->latest('id')->first()->sourceBureau())->toBe(BureauName::Experian);

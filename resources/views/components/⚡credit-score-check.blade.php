@@ -42,6 +42,10 @@ use Livewire\Component;
 
 new class extends Component
 {
+    /**
+     * The page's bureau as its public slug (BureauName::slug()), so the page
+     * source never names Experian; read the bureau through pageBureau().
+     */
     public string $bureau;
 
     /**
@@ -110,7 +114,8 @@ new class extends Component
     public bool $consent = false;
 
     /**
-     * The CIBIL page's score source ("demo", "cibil" or "experian") as the
+     * The CIBIL page's score source ("demo", or the answering bureau's slug:
+     * "cibil" or "exp") as the
      * details step described it to the visitor. If an admin flips CIBIL
      * Settings before they submit, the check is not run: they see the new
      * source and submit again, so consent always names the bureau that answers.
@@ -184,9 +189,15 @@ new class extends Component
      */
     public function mount(string $bureau, string $context = 'public'): void
     {
-        $this->bureau = (BureauName::tryFrom($bureau) ?? BureauName::Cibil)->value;
+        $this->bureau = (BureauName::fromSlug($bureau) ?? BureauName::tryFrom($bureau) ?? BureauName::Cibil)->slug();
         $this->context = $context === 'portal' ? 'portal' : 'public';
         $this->mobileNumber = $this->lockedToAccount ? (string) $this->signedInCustomer->verified_mobile : '';
+    }
+
+    #[Computed]
+    public function pageBureau(): BureauName
+    {
+        return BureauName::fromSlug($this->bureau) ?? BureauName::Cibil;
     }
 
     /** The signed-in portal customer, if any. */
@@ -217,7 +228,7 @@ new class extends Component
      */
     private function prefillFrom(Customer $customer): void
     {
-        $latest = $customer->creditScoreChecks()->where('bureau', $this->bureau)->latest('id')->first();
+        $latest = $customer->creditScoreChecks()->where('bureau', $this->pageBureau->value)->latest('id')->first();
 
         $this->fullName = (string) ($latest?->full_name ?? $customer->full_name ?? '');
         $this->firstName = (string) ($latest?->first_name ?? '');
@@ -231,7 +242,7 @@ new class extends Component
     #[Computed]
     public function bureauLabel(): string
     {
-        return BureauName::from($this->bureau)->getLabel();
+        return $this->pageBureau->publicLabel();
     }
 
     /**
@@ -244,11 +255,11 @@ new class extends Component
     #[Computed]
     public function isLive(): bool
     {
-        return match ($this->bureau) {
-            BureauName::Crif->value => CrifSettings::publicScoreLive(),
-            BureauName::Equifax->value => EquifaxSettings::publicScoreLive(),
-            BureauName::Experian->value => ExperianSettings::publicScoreLive(),
-            BureauName::Cibil->value => CibilSettings::publicScoreLive(),
+        return match ($this->pageBureau) {
+            BureauName::Crif => CrifSettings::publicScoreLive(),
+            BureauName::Equifax => EquifaxSettings::publicScoreLive(),
+            BureauName::Experian => ExperianSettings::publicScoreLive(),
+            BureauName::Cibil => CibilSettings::publicScoreLive(),
         };
     }
 
@@ -265,7 +276,7 @@ new class extends Component
     {
         $source = $this->disclosedSource ?? $this->currentSource();
 
-        return $source === BureauName::Experian->value ? BureauName::Experian->getLabel() : null;
+        return $source === BureauName::Experian->slug() ? BureauName::Experian->publicLabel() : null;
     }
 
     /** The bureau named on a live result: the stand-in when there is one. */
@@ -278,7 +289,7 @@ new class extends Component
     #[Computed]
     public function takesSplitName(): bool
     {
-        return BureauName::from($this->bureau)->takesSplitName();
+        return $this->pageBureau->takesSplitName();
     }
 
     /** The band, report factors and pointers shown with the result. */
@@ -297,8 +308,8 @@ new class extends Component
     #[Computed]
     public function needsGender(): bool
     {
-        $requiresGender = $this->bureau === BureauName::Equifax->value
-            || ($this->bureau === BureauName::Cibil->value && ! CibilSettings::isStandIn());
+        $requiresGender = $this->pageBureau === BureauName::Equifax
+            || ($this->pageBureau === BureauName::Cibil && ! CibilSettings::isStandIn());
 
         return $requiresGender && $this->isLive;
     }
@@ -307,7 +318,7 @@ new class extends Component
     #[Computed]
     public function liveSource(): string
     {
-        return $this->standInSource ?? ($this->bureau === BureauName::Crif->value ? 'CRIF High Mark' : $this->bureauLabel);
+        return $this->standInSource ?? ($this->pageBureau === BureauName::Crif ? 'CRIF High Mark' : $this->bureauLabel);
     }
 
     #[Computed]
@@ -465,7 +476,7 @@ new class extends Component
             'pan_number' => $validated['panNumber'],
             'gender' => $this->needsGender ? $validated['gender'] : null,
         ];
-        $bureau = BureauName::from($this->bureau);
+        $bureau = $this->pageBureau;
         $customer = $this->accountFor($this->verifiedMobileNumber, $accounts);
         $this->limitReached = null;
 
@@ -563,7 +574,7 @@ new class extends Component
 
         if ($decision->outcome === RegenerationDecision::SAVED_SCORE && $check->reusedFromId() !== null) {
             $this->savedScoreNote = __('This is your saved :bureau score from :date. A new credit report can be generated once every :months months, up to :max times a year — your next one is available on :next.', [
-                'bureau' => $decision->lastReport->sourceBureau()?->getLabel() ?? $bureau->getLabel(),
+                'bureau' => $decision->lastReport->sourceBureau()?->publicLabel() ?? $bureau->publicLabel(),
                 'date' => $decision->lastReport->completed_at->translatedFormat('d M Y'),
                 'months' => CreditReportRegenerationLimit::everyMonths(),
                 'max' => CreditReportRegenerationLimit::maxPerYear(),
@@ -589,7 +600,7 @@ new class extends Component
         return [
             'for_pan' => false,
             ...$limits,
-            'bureau' => $decision->lastReport->sourceBureau()?->getLabel() ?? $decision->lastReport->bureau->getLabel(),
+            'bureau' => $decision->lastReport->sourceBureau()?->publicLabel() ?? $decision->lastReport->bureau->publicLabel(),
             'date' => $decision->lastReport->completed_at->translatedFormat('d M Y'),
             'next' => $decision->nextAt->translatedFormat('d M Y'),
             'report' => $decision->lastReport->customer_id === $customer?->getKey() ? $decision->lastReport->public_id : null,
@@ -602,7 +613,7 @@ new class extends Component
      */
     private function previewLimit(): ?string
     {
-        if (! SubmitCreditScoreCheck::isLive(BureauName::from($this->bureau))) {
+        if (! SubmitCreditScoreCheck::isLive($this->pageBureau)) {
             return null;
         }
 
@@ -640,14 +651,14 @@ new class extends Component
         }
     }
 
-    /** For the CIBIL page: where a check submitted now would get its score. Null on the other pages. */
+    /** For the CIBIL page: where a check submitted now would get its score (a bureau slug, or "demo"). Null on the other pages. */
     private function currentSource(): ?string
     {
-        if ($this->bureau !== BureauName::Cibil->value) {
+        if ($this->pageBureau !== BureauName::Cibil) {
             return null;
         }
 
-        return $this->isLive ? SubmitCreditScoreCheck::sourceBureau(BureauName::Cibil)->value : 'demo';
+        return $this->isLive ? SubmitCreditScoreCheck::sourceBureau(BureauName::Cibil)->slug() : 'demo';
     }
 
     public function restart(): void

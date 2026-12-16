@@ -49,7 +49,7 @@ it('shows the saved score on the same bureau inside the limit, with no new pull'
     limitedCheck()
         ->assertSet('resultKind', 'live')
         ->assertSet('resultScore', 792)
-        ->assertSee('This is your saved Experian score from '.now()->subDays(40)->translatedFormat('d M Y'))
+        ->assertSee('This is your saved Exp score from '.now()->subDays(40)->translatedFormat('d M Y'))
         ->assertSee('your next one is available on '.now()->subDays(40)->addMonths(3)->translatedFormat('d M Y'));
 
     expect(bureauPulls())->toBe(1);
@@ -62,7 +62,7 @@ it('refuses another bureau inside the limit before asking it, and keeps the code
     $page = limitedCheck('equifax')
         ->assertSet('resultKind', null)
         ->assertSee('A new credit report can be generated once every 3 months, up to 4 times a year, across all bureaus.')
-        ->assertSee('Your last new report was from Experian on '.now()->subDays(40)->translatedFormat('d M Y'))
+        ->assertSee('Your last new report was from Exp on '.now()->subDays(40)->translatedFormat('d M Y'))
         ->assertSee(route('portal.reports.show', CreditScoreCheck::query()->sole()->public_id));
 
     expect(bureauPulls())->toBe(1)

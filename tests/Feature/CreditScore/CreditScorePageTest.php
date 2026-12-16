@@ -26,7 +26,7 @@ it('gives every bureau page its own heading, content, meta tags and robots value
     CreditScoreIndexing::setIndexable(BureauName::Cibil, true);
 
     $cibil = $this->get('/credit-score/cibil');
-    $experian = $this->get('/credit-score/experian');
+    $experian = $this->get('/credit-score/exp');
 
     $cibil->assertSee(['<title>What is CIBIL Score?', 'Learn about CIBIL score.', '<meta name="robots" content="index, follow">'], false)
         ->assertSee(['TEST CIBIL PAGE', 'About CIBIL', 'TEST CONTENT CIBIL'])
@@ -44,7 +44,7 @@ it('falls back to the Website Settings meta title and description when the page\
     CreditScorePage::factory()->create(['bureau' => BureauName::Experian])
         ->seoMeta()->create(['keywords' => 'experian score']);
 
-    $this->get('/credit-score/experian')
+    $this->get('/credit-score/exp')
         ->assertSee('<title>Check Your Experian Score</title>', false)
         ->assertSee('<meta name="description" content="Free Experian score in minutes.">', false)
         ->assertSee('<meta name="keywords" content="experian score">', false);
@@ -106,7 +106,7 @@ it('shows Hindi visitors the Hindi sections, and the English ones while there ar
     $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')->get('/credit-score/cibil')
         ->assertSee(['आपके स्कोर पर क्या असर डालता है', 'भुगतान इतिहास।'])
         ->assertDontSee('What affects your score');
-    $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')->get('/credit-score/experian')
+    $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')->get('/credit-score/exp')
         ->assertSee(['Experian score ranges', 'Experian ranges.']);
 });
 
@@ -139,9 +139,10 @@ it('opens an opted-in page to search engines in robots.txt and the sitemap, and 
     $sitemap = $this->get('/sitemap.xml')->getContent();
 
     expect($robots)->toContain("Disallow: /credit-score/\n")
-        ->toContain('Allow: /credit-score/experian')
+        ->toContain("Allow: /credit-score/exp\n")
+        ->not->toContain('experian')
         ->not->toContain('Allow: /credit-score/cibil');
-    expect($sitemap)->toContain(route('credit-score.show', ['bureau' => 'experian']))
+    expect($sitemap)->toContain('<loc>'.route('credit-score.show', ['bureau' => 'exp']).'</loc>')
         ->not->toContain(route('credit-score.show', ['bureau' => 'cibil']));
 });
 

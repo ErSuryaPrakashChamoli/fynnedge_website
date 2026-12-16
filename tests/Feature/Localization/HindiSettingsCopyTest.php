@@ -151,8 +151,8 @@ describe('admin Hindi wording', function () {
             ->assertHasNoFormErrors();
 
         $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')
-            ->get('/credit-score/experian')
-            ->assertSee('अपना Experian स्कोर आज देखें');
+            ->get('/credit-score/exp')
+            ->assertSee('अपना Exp स्कोर आज देखें');
 
         $this->withUnencryptedCookie(SiteLocale::COOKIE, 'hi')
             ->get('/credit-score/cibil')

@@ -13,7 +13,9 @@
                     return false;
                 }
 
-                $routeValue = $routeValue instanceof \BackedEnum ? $routeValue->value : $routeValue;
+                // A bound enum is compared by the segment in the URL: its value,
+                // or a public slug such as BureauName::slug()'s "exp".
+                $routeValue = $routeValue instanceof \BackedEnum ? request()->route()->originalParameter($key) : $routeValue;
 
                 return (string) $routeValue === (string) $value;
             });

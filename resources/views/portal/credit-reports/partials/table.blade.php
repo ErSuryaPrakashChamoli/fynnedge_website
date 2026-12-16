@@ -19,9 +19,9 @@
                 @foreach ($reports as $report)
                     <tr>
                         <td class="py-2.5 pr-3 text-ink">
-                            {{ $report->sourceBureau()->getLabel() }}
+                            {{ $report->sourceBureau()->publicLabel() }}
                             @if ($report->sourceBureau() !== $report->bureau)
-                                <span class="block text-xs text-ink-faint">{{ __('on the :page page', ['page' => $report->bureau->getLabel()]) }}</span>
+                                <span class="block text-xs text-ink-faint">{{ __('on the :page page', ['page' => $report->bureau->publicLabel()]) }}</span>
                             @endif
                         </td>
                         <td class="py-2.5 pr-3 font-display text-base font-semibold text-ink">{{ $report->score ?? '—' }}</td>

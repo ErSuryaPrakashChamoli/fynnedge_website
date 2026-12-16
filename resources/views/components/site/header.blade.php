@@ -174,7 +174,7 @@
             @endif
             <x-site.nav-dropdown :label="__('Credit Score')" activeWhen="credit-score.*" featured :badge="__('Free')">
                 <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'cibil']" :label="__('Free :bureau Score', ['bureau' => 'CIBIL'])" class="block whitespace-nowrap rounded-lg px-3 py-1 hover:bg-surface-2" />
-                <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'experian']" :label="__('Free :bureau Score', ['bureau' => 'Experian'])" class="block whitespace-nowrap rounded-lg px-3 py-1 hover:bg-surface-2" />
+                <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'exp']" :label="__('Free :bureau Score', ['bureau' => 'Exp'])" class="block whitespace-nowrap rounded-lg px-3 py-1 hover:bg-surface-2" />
                 <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'equifax']" :label="__('Free :bureau Score', ['bureau' => 'Equifax'])" class="block whitespace-nowrap rounded-lg px-3 py-1 hover:bg-surface-2" />
                 <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'crif']" :label="__('Free :bureau Score', ['bureau' => 'CRIF'])" class="block whitespace-nowrap rounded-lg px-3 py-1 hover:bg-surface-2" />
             </x-site.nav-dropdown>
@@ -355,7 +355,7 @@
                     </button>
                     <div x-show="creditScoreOpen" x-cloak class="mt-3 flex flex-col gap-2 border-l border-line pl-4">
                         <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'cibil']" :label="__('Free :bureau Score', ['bureau' => 'CIBIL'])" />
-                        <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'experian']" :label="__('Free :bureau Score', ['bureau' => 'Experian'])" />
+                        <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'exp']" :label="__('Free :bureau Score', ['bureau' => 'Exp'])" />
                         <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'equifax']" :label="__('Free :bureau Score', ['bureau' => 'Equifax'])" />
                         <x-site.nav-link route="credit-score.show" :parameters="['bureau' => 'crif']" :label="__('Free :bureau Score', ['bureau' => 'CRIF'])" />
                     </div>

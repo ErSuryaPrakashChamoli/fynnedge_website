@@ -272,7 +272,7 @@ class CrawlerPolicy
     {
         return array_values(array_unique([
             ...array_map(
-                fn (BureauName $bureau): string => '/credit-score/'.$bureau->value,
+                fn (BureauName $bureau): string => '/credit-score/'.$bureau->slug(),
                 CreditScoreIndexing::indexedPages(),
             ),
             ...self::pathList($this->value('robots_allowed_paths')),

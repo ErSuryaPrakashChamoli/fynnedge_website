@@ -60,7 +60,8 @@ it('lists only the customer\'s own genuine reports, each with its bureau', funct
         ->get(route('portal.reports.index'))
         ->assertOk()
         ->assertSee(route('portal.reports.show', $own->public_id))
-        ->assertSee('Experian')
+        ->assertSee('Exp')
+        ->assertDontSee('Experian')
         ->assertDontSee(route('portal.reports.show', $demo->public_id))
         ->assertDontSee(route('portal.reports.show', $someoneElses->public_id));
 });
@@ -154,7 +155,7 @@ it('downloads a saved report as a PDF file, offered on the list and the report p
     $response = $this->actingAs($this->customer, 'customer')->get($download);
 
     $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
-    expect($response->headers->get('Content-Disposition'))->toStartWith('attachment; filename="fynnedge-experian-credit-report-')
+    expect($response->headers->get('Content-Disposition'))->toStartWith('attachment; filename="fynnedge-exp-credit-report-')
         ->and($response->getContent())->toStartWith('%PDF-')
         ->and(AuditLog::query()->where('action', 'report_pdf_downloaded_by_customer')->sole()->user_id)->toBeNull();
     Http::assertNothingSent();
@@ -189,7 +190,7 @@ it('keeps a refresh closed until the regeneration limit allows a new report', fu
     savedExperianReport($this->customer, ['completed_at' => $completedAt]);
 
     $this->actingAs($this->customer, 'customer')
-        ->get(route('portal.credit-score.refresh', 'experian'))
+        ->get(route('portal.credit-score.refresh', 'exp'))
         ->assertOk()
         ->assertSee('Next refresh available on '.$completedAt->copy()->addMonths(3)->translatedFormat('d M Y'))
         ->assertDontSeeLivewire('credit-score-check');
@@ -216,7 +217,7 @@ it('opens a refresh once the regeneration limit has passed', function () {
     savedExperianReport($this->customer, ['completed_at' => now()->subMonths(3)->subDay()]);
 
     $this->actingAs($this->customer, 'customer')
-        ->get(route('portal.credit-score.refresh', 'experian'))
+        ->get(route('portal.credit-score.refresh', 'exp'))
         ->assertOk()
         ->assertSeeLivewire('credit-score-check');
 });
@@ -236,7 +237,7 @@ it('offers no refresh for a bureau whose live scores are switched off', function
     savedExperianReport($this->customer, ['completed_at' => now()->subDays(40)]);
 
     $this->actingAs($this->customer, 'customer')
-        ->get(route('portal.credit-score.refresh', 'experian'))
+        ->get(route('portal.credit-score.refresh', 'exp'))
         ->assertOk()
         ->assertSee('Live scores from this bureau are not available right now.')
         ->assertDontSeeLivewire('credit-score-check');
@@ -302,7 +303,8 @@ it('shows the dashboard from saved data without contacting a bureau', function (
     $this->actingAs($this->customer, 'customer')
         ->get(route('portal.dashboard'))
         ->assertOk()
-        ->assertSee(['Latest credit score', '792', 'Experian', 'Profile completion', 'Active loan applications']);
+        ->assertSee(['Latest credit score', '792', 'Exp', 'Profile completion', 'Active loan applications'])
+        ->assertDontSee('Experian');
 
     Http::assertNothingSent();
 });

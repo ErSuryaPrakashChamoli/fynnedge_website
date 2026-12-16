@@ -67,7 +67,7 @@ class CreditScorePage extends Model
 
     public static function defaultHeading(BureauName $bureau): string
     {
-        return 'About the '.$bureau->getLabel().' score';
+        return 'About the '.$bureau->publicLabel().' score';
     }
 
     /**

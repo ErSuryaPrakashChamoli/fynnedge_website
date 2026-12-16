@@ -297,7 +297,7 @@ class CreditScorePageSettings extends Page
             Action::make('view')
                 ->label('View page')
                 ->color('gray')
-                ->url(route('credit-score.show', ['bureau' => $this->editingBureau()]), shouldOpenInNewTab: true),
+                ->url(route('credit-score.show', ['bureau' => $this->editingBureau()->slug()]), shouldOpenInNewTab: true),
             Action::make('content')
                 ->label('Edit content below the check')
                 ->color('gray')

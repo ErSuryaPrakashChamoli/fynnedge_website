@@ -16,7 +16,7 @@
             <p class="font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-ink-faint">{{ __('Latest credit score') }}</p>
             @if ($latestScore)
                 <p class="mt-2 font-display text-3xl font-semibold text-ink">{{ $latestScore->score }}</p>
-                <p class="mt-1 text-xs text-ink-muted">{{ __(':bureau · :date', ['bureau' => $latestScore->sourceBureau()->getLabel(), 'date' => $latestScore->completed_at->translatedFormat('d M Y')]) }}</p>
+                <p class="mt-1 text-xs text-ink-muted">{{ __(':bureau · :date', ['bureau' => $latestScore->sourceBureau()->publicLabel(), 'date' => $latestScore->completed_at->translatedFormat('d M Y')]) }}</p>
             @else
                 <p class="mt-2 font-display text-3xl font-semibold text-ink-faint">—</p>
                 <p class="mt-1 text-xs text-ink-muted">{{ __('No score saved yet') }}</p>
@@ -49,7 +49,7 @@
             @if ($latestScore)
                 <div class="mt-4 flex flex-col items-center text-center">
                     <x-site.credit-score-meter :score="$latestScore->score" />
-                    <p class="mt-3 text-sm text-ink-muted">{{ __('Your :bureau score', ['bureau' => $latestScore->sourceBureau()->getLabel()]) }}</p>
+                    <p class="mt-3 text-sm text-ink-muted">{{ __('Your :bureau score', ['bureau' => $latestScore->sourceBureau()->publicLabel()]) }}</p>
                 </div>
                 <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <div>

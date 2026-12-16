@@ -65,7 +65,7 @@ it('keeps the header credit-score bureau links intact', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee(route('credit-score.show', ['bureau' => 'cibil']), false)
-        ->assertSee(route('credit-score.show', ['bureau' => 'experian']), false)
+        ->assertSee('href="'.route('credit-score.show', ['bureau' => 'exp']).'"', false)
         ->assertSee(route('credit-score.show', ['bureau' => 'equifax']), false)
         ->assertSee(route('credit-score.show', ['bureau' => 'crif']), false);
 });

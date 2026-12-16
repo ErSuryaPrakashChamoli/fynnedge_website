@@ -273,7 +273,7 @@ it('shows the fetching panel and its meter while the details are being checked',
         ->set('otpCode', lastTextedOtp())
         ->call('verifyOtp')
         ->assertSeeHtml('wire:target="submitDetails"')
-        ->assertSee(['Fetching your Experian score', 'Fetching your credit report', 'Preparing your score']);
+        ->assertSee(['Fetching your Exp score', 'Fetching your credit report', 'Preparing your score']);
 });
 
 it('shows a demo score on the dial with the band\'s pointers but no report factors', function () {

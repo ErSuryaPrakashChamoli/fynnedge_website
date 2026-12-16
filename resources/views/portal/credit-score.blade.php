@@ -4,7 +4,7 @@
             @php $latest = $eligibility->latestSuccess; @endphp
             <x-ui.card :data-bureau="$eligibility->bureau->value">
                 <div class="flex items-start justify-between gap-3">
-                    <h2 class="font-display text-lg font-semibold text-ink">{{ $eligibility->bureau->getLabel() }}</h2>
+                    <h2 class="font-display text-lg font-semibold text-ink">{{ $eligibility->bureau->publicLabel() }}</h2>
                     @if ($latest)
                         <x-portal.check-status :check="$latest" />
                     @endif
@@ -16,10 +16,10 @@
                             <x-site.credit-score-meter :score="$latest->score" />
                         @else
                             <x-site.credit-score-meter />
-                            <p class="mt-2 max-w-xs text-sm text-ink-muted">{{ __(':bureau found your record but has no score for you yet.', ['bureau' => $latest->sourceBureau()->getLabel()]) }}</p>
+                            <p class="mt-2 max-w-xs text-sm text-ink-muted">{{ __(':bureau found your record but has no score for you yet.', ['bureau' => $latest->sourceBureau()->publicLabel()]) }}</p>
                         @endif
                         @if ($latest->sourceBureau() !== $latest->bureau)
-                            <p class="mt-2 max-w-xs text-xs text-ink-faint">{{ __('This is your :source score from the :bureau page — not a :bureau score.', ['source' => $latest->sourceBureau()->getLabel(), 'bureau' => $latest->bureau->getLabel()]) }}</p>
+                            <p class="mt-2 max-w-xs text-xs text-ink-faint">{{ __('This is your :source score from the :bureau page — not a :bureau score.', ['source' => $latest->sourceBureau()->publicLabel(), 'bureau' => $latest->bureau->publicLabel()]) }}</p>
                         @endif
                     </div>
                     <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -39,7 +39,7 @@
                     </dl>
                     <x-ui.button tag="a" :href="route('portal.reports.show', $latest->public_id)" variant="secondary" size="sm" class="mt-4 w-full justify-center">{{ __('View report') }}</x-ui.button>
                 @else
-                    <p class="mt-3 text-sm text-ink-muted">{{ __('No :bureau score saved yet.', ['bureau' => $eligibility->bureau->getLabel()]) }}</p>
+                    <p class="mt-3 text-sm text-ink-muted">{{ __('No :bureau score saved yet.', ['bureau' => $eligibility->bureau->publicLabel()]) }}</p>
                 @endif
 
                 <x-portal.refresh-status :eligibility="$eligibility" class="mt-4" />

@@ -86,7 +86,7 @@ class CreditReportController extends PortalController
 
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$check->bureau->value.'-credit-report-'.$check->completed_at?->format('Y-m-d').'.pdf"',
+            'Content-Disposition' => 'inline; filename="'.$check->bureau->slug().'-credit-report-'.$check->completed_at?->format('Y-m-d').'.pdf"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -118,7 +118,7 @@ class CreditReportController extends PortalController
 
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="fynnedge-'.$view->sourceBureau()->value.'-credit-report-'.$view->reportDate()?->format('Y-m-d').'.pdf"',
+            'Content-Disposition' => 'attachment; filename="fynnedge-'.$view->sourceBureau()->slug().'-credit-report-'.$view->reportDate()?->format('Y-m-d').'.pdf"',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

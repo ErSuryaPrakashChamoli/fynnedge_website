@@ -4,7 +4,7 @@
     nothing remote. Always rendered in English; dompdf cannot join Devanagari letters.
 --}}
 @php
-    $bureau = $report->sourceBureau()->getLabel();
+    $bureau = $report->sourceBureau()->publicLabel();
     $band = $check->score !== null ? \App\Modules\CreditScore\Enums\ScoreBand::fromScore($check->score) : null;
     $bandColour = match ($band) {
         \App\Modules\CreditScore\Enums\ScoreBand::Poor => '#c2412d',
@@ -101,7 +101,7 @@
     </table>
 
     @if ($report->isStandIn())
-        <p class="note">{{ __('This report is from :source, shown on the :bureau page because :bureau was not connected when you checked. Scores can differ a little between bureaus.', ['source' => $bureau, 'bureau' => $check->bureau->getLabel()]) }}</p>
+        <p class="note">{{ __('This report is from :source, shown on the :bureau page because :bureau was not connected when you checked. Scores can differ a little between bureaus.', ['source' => $bureau, 'bureau' => $check->bureau->publicLabel()]) }}</p>
     @endif
 
     @if (! $report->hasFullReport())

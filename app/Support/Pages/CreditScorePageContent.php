@@ -186,7 +186,7 @@ class CreditScorePageContent
      */
     public static function forBureau(BureauName $bureau): array
     {
-        $replace = fn (string $text): string => str_ireplace(self::BUREAU_PLACEHOLDER, $bureau->getLabel(), $text);
+        $replace = fn (string $text): string => str_ireplace(self::BUREAU_PLACEHOLDER, $bureau->publicLabel(), $text);
 
         return array_map(
             fn (mixed $value): mixed => is_array($value)

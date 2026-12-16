@@ -45,6 +45,7 @@ final class MachineTranslator
         'CRIF High Mark',
         'CIBIL',
         'Experian',
+        'Exp',
         'Equifax',
         'CRIF',
         'WhatsApp',

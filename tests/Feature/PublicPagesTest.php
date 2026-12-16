@@ -367,12 +367,12 @@ it('shows all four free credit score bureau links in the header', function () {
     $response = $this->get('/')->assertOk();
 
     $response->assertSee('Free CIBIL Score')
-        ->assertSee('Free Experian Score')
+        ->assertSee('Free Exp Score')
         ->assertSee('Free Equifax Score')
         ->assertSee('Free CRIF Score');
 
-    foreach (['cibil', 'experian', 'equifax', 'crif'] as $bureau) {
-        $response->assertSee(route('credit-score.show', ['bureau' => $bureau]), false);
+    foreach (['cibil', 'exp', 'equifax', 'crif'] as $bureau) {
+        $response->assertSee('href="'.route('credit-score.show', ['bureau' => $bureau]).'"', false);
     }
 });
 
@@ -380,7 +380,7 @@ it('renders the credit score check page for a valid bureau', function (string $b
     $this->get("/credit-score/{$bureau}")->assertOk()->assertSee("Free {$label} Score");
 })->with([
     ['cibil', 'CIBIL'],
-    ['experian', 'Experian'],
+    ['exp', 'Exp'],
     ['equifax', 'Equifax'],
     ['crif', 'CRIF'],
 ]);
@@ -390,7 +390,7 @@ it('keeps the credit score check pages out of search, matching robots.txt and th
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
         ->assertDontSee('content="index, follow"', false);
-})->with(['cibil', 'experian', 'equifax', 'crif']);
+})->with(['cibil', 'exp', 'equifax', 'crif']);
 
 it('404s the credit score page for an unrecognised bureau', function () {
     $this->get('/credit-score/not-a-real-bureau')->assertNotFound();

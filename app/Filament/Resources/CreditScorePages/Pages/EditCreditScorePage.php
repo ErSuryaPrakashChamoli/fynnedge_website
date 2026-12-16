@@ -24,7 +24,7 @@ class EditCreditScorePage extends EditRecord
             Action::make('view')
                 ->label('View page')
                 ->color('gray')
-                ->url(fn (): string => route('credit-score.show', ['bureau' => $this->getRecord()->bureau]), shouldOpenInNewTab: true),
+                ->url(fn (): string => route('credit-score.show', ['bureau' => $this->getRecord()->bureau->slug()]), shouldOpenInNewTab: true),
             DeleteAction::make(),
         ];
     }

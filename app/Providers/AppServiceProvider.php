@@ -13,6 +13,7 @@ use App\Modules\Cibil\Services\SurepassCibilService;
 use App\Modules\CreditBureau\Contracts\CreditBureauProvider;
 use App\Modules\CreditBureau\Services\SurepassClient;
 use App\Modules\CreditScore\Contracts\CreditScoreProvider;
+use App\Modules\CreditScore\Enums\BureauName;
 use App\Modules\Equifax\Services\EquifaxSettings;
 use App\Modules\Equifax\Services\SurepassEquifaxService;
 use App\Modules\Experian\Services\ExperianSettings;
@@ -31,6 +32,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -102,6 +104,11 @@ class AppServiceProvider extends ServiceProvider
 
         // The `api-client` guard (config/auth.php): API keys of other systems.
         Auth::viaRequest('api-key', new AuthenticateApiClient);
+
+        // /credit-score/{bureau} and the portal's refresh URL carry the bureau's
+        // public slug, which for Experian is "exp" (BureauName::slug()). Only
+        // a slug answers: /credit-score/experian is a redirects row.
+        Route::bind('bureau', fn (string $slug): BureauName => BureauName::fromSlug($slug) ?? abort(404));
 
         // Gold Loan, Two Wheeler, Term, Tractor and Mudra loans are excluded here to keep
         // this list short — they stay listed everywhere else (home, /loans, header mega-menu).

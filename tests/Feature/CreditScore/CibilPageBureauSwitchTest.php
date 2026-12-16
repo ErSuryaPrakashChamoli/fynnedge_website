@@ -102,8 +102,8 @@ it('D: fetches the real Experian score from the Experian endpoint only, shown an
     checkScoreOnCibilPage()
         ->assertSet('resultKind', 'live')
         ->assertSet('resultScore', 792)
-        ->assertSee('Live score from Experian')
-        ->assertSee('Your Experian score')
+        ->assertSee('Live score from Exp')
+        ->assertSee('Your Exp score')
         ->assertDontSee('Your CIBIL score');
 
     expect(surepassCallsTo('experian'))->toBe(1)
@@ -171,7 +171,7 @@ it('E: shows the saved CIBIL score again but never as the answer to an Experian 
         ->assertSet('step', 'details')
         ->assertSet('resultScore', null)
         ->assertNotSet('limitReached', null)
-        ->assertDontSee('Your Experian score');
+        ->assertDontSee('Your Exp score');
     $this->travel(2)->minutes();
 
     setCibilPageSwitches(realScores: true, useExperian: false);
@@ -219,13 +219,13 @@ it('asks the visitor to submit again when the bureau changes after the details s
 it('keeps a shown result labelled with the bureau that answered after the switch flips', function () {
     fakeCibilPageBureaus();
     setCibilPageSwitches(realScores: true, useExperian: true);
-    $page = checkScoreOnCibilPage()->assertSee('Your Experian score');
+    $page = checkScoreOnCibilPage()->assertSee('Your Exp score');
 
     setCibilPageSwitches(realScores: true, useExperian: false);
 
     $page->call('$refresh')
-        ->assertSee('Your Experian score')
-        ->assertSee('Live score from Experian')
+        ->assertSee('Your Exp score')
+        ->assertSee('Live score from Exp')
         ->assertDontSee('Your CIBIL score');
 });
 

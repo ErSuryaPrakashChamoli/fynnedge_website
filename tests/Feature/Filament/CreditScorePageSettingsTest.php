@@ -36,10 +36,10 @@ it('saves every section and shows it on that bureau page with the bureau name fi
         ->call('save')
         ->assertHasNoFormErrors();
 
-    $this->get(route('credit-score.show', ['bureau' => 'experian']))
+    $this->get(route('credit-score.show', ['bureau' => 'exp']))
         ->assertOk()
-        ->assertSee(['<title>Experian score in two minutes', 'Your Experian report, free.'], false)
-        ->assertSee(['No-cost Experian check', 'See your Experian score today', 'One OTP and you are done.'])
+        ->assertSee(['<title>Exp score in two minutes', 'Your Exp report, free.'], false)
+        ->assertSee(['No-cost Exp check', 'See your Exp score today', 'One OTP and you are done.'])
         ->assertSee(['Why us?', 'Zero paperwork', '100% online', 'From any phone'])
         ->assertDontSee(['{bureau}', 'Why check with FynnEdge?', 'No cost, no hidden charges']);
 
@@ -71,7 +71,7 @@ it('shows the legacy shared copy on a bureau page until that page is saved on it
     Setting::set(CreditScorePageContent::SETTING_KEY, ['heading' => 'Old shared {bureau} headline']);
     Setting::set(CreditScorePageContent::settingKey(BureauName::Cibil), ['heading' => 'CIBIL only']);
 
-    expect(CreditScorePageContent::forBureau(BureauName::Experian)['heading'])->toBe('Old shared Experian headline')
+    expect(CreditScorePageContent::forBureau(BureauName::Experian)['heading'])->toBe('Old shared Exp headline')
         ->and(CreditScorePageContent::forBureau(BureauName::Cibil)['heading'])->toBe('CIBIL only');
 });
 

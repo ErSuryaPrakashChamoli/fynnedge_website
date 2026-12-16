@@ -300,7 +300,7 @@ class Sitemap
         $pages = CreditScorePage::query()->with('seoMeta')->get()->keyBy(fn (CreditScorePage $page): string => $page->bureau->value);
 
         return collect(BureauName::cases())->map(fn (BureauName $bureau): array => [
-            'url' => route('credit-score.show', ['bureau' => $bureau]),
+            'url' => route('credit-score.show', ['bureau' => $bureau->slug()]),
             'robots' => CreditScoreIndexing::robotsFor($bureau),
             'canonical' => $pages->get($bureau->value)?->seoCanonicalUrl(),
             'lastmod' => null,

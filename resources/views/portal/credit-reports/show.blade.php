@@ -1,4 +1,4 @@
-<x-layouts.portal :title="__(':bureau credit report', ['bureau' => $report->sourceBureau()->getLabel()])" :customer="$customer">
+<x-layouts.portal :title="__(':bureau credit report', ['bureau' => $report->sourceBureau()->publicLabel()])" :customer="$customer">
     <a href="{{ route('portal.reports.index') }}" class="text-sm font-medium text-accent underline">{{ __('← All my reports') }}</a>
 
     {{-- Headline --}}
@@ -6,7 +6,7 @@
         <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.badge tone="accent">{{ $report->sourceBureau()->getLabel() }}</x-ui.badge>
+                    <x-ui.badge tone="accent">{{ $report->sourceBureau()->publicLabel() }}</x-ui.badge>
                     <x-portal.check-status :check="$check" />
                 </div>
                 <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
@@ -31,13 +31,13 @@
             @if ($check->score !== null)
                 <div class="flex shrink-0 flex-col items-center">
                     <x-site.credit-score-meter :score="$check->score" />
-                    <p class="mt-2 text-xs text-ink-faint">{{ __(':bureau scores range from 300 to 900.', ['bureau' => $report->sourceBureau()->getLabel()]) }}</p>
+                    <p class="mt-2 text-xs text-ink-faint">{{ __(':bureau scores range from 300 to 900.', ['bureau' => $report->sourceBureau()->publicLabel()]) }}</p>
                 </div>
             @endif
         </div>
 
         @if ($report->isStandIn())
-            <x-ui.alert class="mt-5">{{ __('This report is from :source, fetched on the :bureau page — it is not a :bureau report. Scores can differ a little between bureaus.', ['source' => $report->sourceBureau()->getLabel(), 'bureau' => $check->bureau->getLabel()]) }}</x-ui.alert>
+            <x-ui.alert class="mt-5">{{ __('This report is from :source, fetched on the :bureau page — it is not a :bureau report. Scores can differ a little between bureaus.', ['source' => $report->sourceBureau()->publicLabel(), 'bureau' => $check->bureau->publicLabel()]) }}</x-ui.alert>
         @endif
 
         @if ($check->status === \App\Modules\CreditBureau\Enums\CreditCheckStatus::Failed)
@@ -64,7 +64,7 @@
     </x-ui.card>
 
     @if ($report->hasFullReport())
-        <p class="mt-6 text-xs text-ink-faint">{{ __('The details below are as reported by :bureau. They may differ from your profile with us; if something here is wrong, it has to be corrected with the bureau or the lender that reported it.', ['bureau' => $report->sourceBureau()->getLabel()]) }}</p>
+        <p class="mt-6 text-xs text-ink-faint">{{ __('The details below are as reported by :bureau. They may differ from your profile with us; if something here is wrong, it has to be corrected with the bureau or the lender that reported it.', ['bureau' => $report->sourceBureau()->publicLabel()]) }}</p>
 
         @php
             $personal = $report->personalInfo();

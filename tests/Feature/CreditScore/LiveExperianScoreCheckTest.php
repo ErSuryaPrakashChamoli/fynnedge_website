@@ -58,7 +58,7 @@ it('shows a real Experian score read from the full report, sending only name, PA
         ->assertSet('step', 'result')
         ->assertSet('resultKind', 'live')
         ->assertSet('resultScore', 792)
-        ->assertSee('Live score from Experian')
+        ->assertSee('Live score from Exp')
         ->assertDontSee('Demo score');
 
     Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/credit-report-experian/fetch-report')
@@ -112,7 +112,7 @@ it('never asks for gender on the Experian page', function () {
     liveExperianScorePage();
 
     Livewire::test('credit-score-check', ['bureau' => 'experian'])
-        ->assertSee('Your real Experian score, free')
+        ->assertSee('Your real Exp score, free')
         ->set('mobileNumber', '9000000001')->call('sendOtp')->set('otpCode', lastTextedOtp())->call('verifyOtp')
         ->assertDontSee('needs this to find your credit record.');
 });
@@ -134,7 +134,7 @@ it('never shows a demo score when the live check fails, and explains the plan to
     config(['services.surepass.experian_public_score_source' => 'score']);
 
     checkExperianOnPage()->assertSet('resultKind', 'failed')->assertSet('resultScore', null)
-        ->assertSee('We could not fetch your Experian score right now')->assertDontSee('API/Scope')->assertDontSee('Demo score');
+        ->assertSee('We could not fetch your Exp score right now')->assertDontSee('API/Scope')->assertDontSee('Demo score');
 
     Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/credit-report-experian/score'));
     expect(CreditScoreCheck::query()->sole()->liveFailure())->toBe(ExperianErrorCode::ApiNotEnabled);
@@ -160,7 +160,7 @@ it('explains a live score with its band, the report\'s factors and pointers draw
     checkExperianOnPage()->assertSee([
         'Excellent',
         'What is shaping your score',
-        'From your Experian report',
+        'From your Exp report',
         '45%',
         'of your ₹1,00,000 card limit in use',
         'How to keep your score excellent',

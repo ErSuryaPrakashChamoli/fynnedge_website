@@ -326,7 +326,7 @@
 
                 <div class="mt-6 flex flex-wrap gap-3">
                     <x-ui.button tag="a" :href="route('credit-score.show', ['bureau' => 'cibil'])" variant="secondary" size="sm">CIBIL</x-ui.button>
-                    <x-ui.button tag="a" :href="route('credit-score.show', ['bureau' => 'experian'])" variant="secondary" size="sm">Experian</x-ui.button>
+                    <x-ui.button tag="a" :href="route('credit-score.show', ['bureau' => 'exp'])" variant="secondary" size="sm">Exp</x-ui.button>
                     <x-ui.button tag="a" :href="route('credit-score.show', ['bureau' => 'equifax'])" variant="secondary" size="sm">Equifax</x-ui.button>
                     <x-ui.button tag="a" :href="route('credit-score.show', ['bureau' => 'crif'])" variant="secondary" size="sm">CRIF</x-ui.button>
                 </div>
